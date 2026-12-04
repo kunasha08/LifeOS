@@ -1,0 +1,66 @@
+{
+  "id": "wedding_venue_research",
+  "version": 1,
+  "domain": "events.venue",
+  "label": "Wedding venue research",
+  "objective": "Find wedding venues that fit the guest count, budget, date and style, with evidence for every claim.",
+  "entity_type": "venue",
+  "entity_label": "venue",
+  "triggers": ["venue", "banquet", "farmhouse", "lawn", "wedding hall", "resort"],
+  "geographic_scope": {
+    "kind": "region",
+    "default_place": "Noida, Uttar Pradesh",
+    "radius_km": 25
+  },
+  "discovery": {
+    "queries": [
+      "wedding venues {place}",
+      "banquet halls {place} capacity",
+      "farmhouse wedding venue {place}",
+      "{place} wedding lawn per plate price"
+    ],
+    "include_entity_kinds": ["banquet_hall", "farmhouse", "hotel", "lawn", "resort"],
+    "exclude_entity_kinds": ["restaurant_only", "planner"],
+    "verification_rule": "Present if the venue's own site, a booking platform listing or reporting within 18 months confirms it is operating.",
+    "stale_after_months": 18
+  },
+  "dimensions": [
+    {"id": "presence", "label": "Operating status", "fields": ["address", "verified_current", "official_site"]},
+    {"id": "capacity", "label": "Capacity & spaces", "fields": ["guest_capacity", "indoor_outdoor", "rooms"]},
+    {"id": "commercial", "label": "Pricing", "fields": ["per_plate_inr", "venue_rental", "decor_policy"]},
+    {"id": "logistics", "label": "Logistics", "fields": ["parking", "access", "noise_curfew"]},
+    {"id": "customer_experience", "label": "Customer experience", "fields": ["reviews", "positives", "complaints"]}
+  ],
+  "user_preference_keys": ["budget_per_plate", "guest_count", "setting", "amenities"],
+  "attribute_vocabulary": {
+    "setting": ["outdoor_lawn", "indoor_banquet", "farmhouse", "heritage", "hotel"],
+    "amenities": ["rooms", "valet", "in_house_catering", "outside_decor_allowed", "alcohol_allowed", "late_night"]
+  },
+  "evaluation": {
+    "rating_scale": [1, 5],
+    "criteria": [
+      {"id": "capacity_fit", "label": "Capacity fit", "weight": 0.25, "method": "range_fit", "mode": "covers", "entity_field": "guest_capacity", "preference_key": "guest_count"},
+      {"id": "budget_fit", "label": "Budget fit (per plate)", "weight": 0.25, "method": "range_fit", "entity_field": "per_plate_inr", "preference_key": "budget_per_plate"},
+      {"id": "setting_match", "label": "Setting & amenities", "weight": 0.20, "method": "attribute_match", "attributes": ["setting", "amenities"]},
+      {"id": "logistics", "label": "Logistics", "weight": 0.15, "method": "assessed"},
+      {"id": "customer_experience", "label": "Customer experience", "weight": 0.15, "method": "assessed"}
+    ],
+    "volume_neutral": true
+  },
+  "completeness": {
+    "min_sources_per_entity": 2,
+    "required_dimensions": ["presence", "capacity", "commercial"],
+    "min_known_criteria_for_shortlist": 3
+  },
+  "output": {
+    "shortlist_size": [5, 8],
+    "sections": ["directory", "coverage", "profiles", "scores", "comparison", "shortlist", "inclusion_reasons", "vendor_questions", "visit_sequence", "bibliography"],
+    "vendor_questions": [
+      "Is our date available, and what is the hold/deposit policy?",
+      "What is the all-in per-plate price at our guest count, including taxes?",
+      "Is outside decor or catering allowed, and at what charge?",
+      "What is the music/noise curfew?",
+      "How many cars can park, and is valet included?"
+    ]
+  }
+}

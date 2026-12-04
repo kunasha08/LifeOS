@@ -1,0 +1,75 @@
+{
+  "id": "bridal_designer_research",
+  "version": 1,
+  "domain": "fashion.bridal",
+  "label": "Bridal designer research",
+  "objective": "Identify and shortlist bridal designers whose work, pricing and service fit the user, without visiting every store.",
+  "entity_type": "designer_store",
+  "entity_label": "designer / store",
+  "triggers": ["bridal", "lehenga", "designer", "couture", "trousseau", "bride"],
+  "geographic_scope": {
+    "kind": "named_place",
+    "default_place": "Ambawatta One, Mehrauli, New Delhi",
+    "adjacent_places_note": "Qutab Garden is internally connected to Ambawatta One; stores there are recorded but flagged as adjacent."
+  },
+  "discovery": {
+    "queries": [
+      "{place} designer stores list",
+      "{place} bridal designers",
+      "\"{place}\" store opens",
+      "\"{place}\" lehenga designer flagship",
+      "\"{place}\" couture store address"
+    ],
+    "include_entity_kinds": ["designer_label", "multi_designer_store"],
+    "exclude_entity_kinds": ["restaurant", "home_decor", "jewellery_only"],
+    "verification_rule": "Present if an official brand page or reporting dated within 24 months places the store at the location.",
+    "stale_after_months": 24
+  },
+  "dimensions": [
+    {"id": "brand_identity", "label": "Brand identity", "fields": ["background", "philosophy", "signature_aesthetic", "known_collections", "specialisation"]},
+    {"id": "collection", "label": "Collection intelligence", "fields": ["bridal_collections", "silhouettes", "embroidery", "fabrics", "colour_palette", "craftsmanship", "customisation"]},
+    {"id": "commercial", "label": "Commercial intelligence", "fields": ["bridal_price_range", "entry_price", "customisation_cost"]},
+    {"id": "customer_experience", "label": "Customer experience", "fields": ["reviews", "positives", "complaints", "delivery", "communication", "alterations", "value_for_money"]},
+    {"id": "presence", "label": "Presence at location", "fields": ["address", "verified_current", "official_site"]}
+  ],
+  "user_preference_keys": ["budget", "aesthetic", "embroidery_style", "embroidery_density", "silhouette", "fabric", "colour", "motifs", "historical_influence", "ornamentation"],
+  "attribute_vocabulary": {
+    "aesthetic": ["vintage", "old_world_royal", "heritage_textile", "mughal", "rajputana", "contemporary", "minimal", "glam", "pastel_modern", "maximalist", "western_fusion"],
+    "embroidery_style": ["zardozi", "gota_patti", "resham", "marodi", "kasab", "dabka", "aari", "sequin", "mirror", "woven_zari", "kantha", "cutdana"],
+    "embroidery_density": ["light", "medium", "heavy"],
+    "fabric": ["raw_silk", "katan_silk", "banarasi_brocade", "velvet", "organza", "tulle", "net", "georgette", "tissue", "chanderi"],
+    "colour": ["red", "maroon", "ivory", "gold", "pastel", "jewel_tone", "pink", "emerald", "purple"],
+    "historical_influence": ["mughal", "rajputana", "banaras_weaving", "deccan", "islamic_art", "none"],
+    "silhouette": ["full_flare", "a_line", "jacket", "cape", "corset_blouse", "sari"]
+  },
+  "evaluation": {
+    "rating_scale": [1, 5],
+    "criteria": [
+      {"id": "aesthetic_alignment", "label": "Aesthetic alignment", "weight": 0.30, "method": "attribute_match", "attributes": ["aesthetic", "historical_influence", "embroidery_style", "fabric", "colour", "silhouette"]},
+      {"id": "craftsmanship", "label": "Craftsmanship", "weight": 0.20, "method": "assessed"},
+      {"id": "budget_compatibility", "label": "Budget compatibility", "weight": 0.20, "method": "range_fit", "entity_field": "bridal_price_inr", "preference_key": "budget"},
+      {"id": "collection_diversity", "label": "Collection diversity", "weight": 0.10, "method": "assessed"},
+      {"id": "customer_experience", "label": "Customer experience", "weight": 0.10, "method": "assessed"},
+      {"id": "reputation", "label": "Reputation", "weight": 0.10, "method": "assessed"}
+    ],
+    "volume_neutral": true
+  },
+  "completeness": {
+    "min_sources_per_entity": 2,
+    "required_dimensions": ["presence", "commercial", "collection"],
+    "min_known_criteria_for_shortlist": 3
+  },
+  "output": {
+    "shortlist_size": [5, 7],
+    "sections": ["directory", "coverage", "profiles", "reviews", "price_positioning", "scores", "comparison", "shortlist", "inclusion_reasons", "vendor_questions", "visit_sequence", "bibliography"],
+    "vendor_questions": [
+      "What is the realistic price for a bridal lehenga in your house style, and what drives it up?",
+      "Can the embroidery or fabric be adapted to bring a design within {budget}?",
+      "How many fittings are included, and are alterations after delivery charged?",
+      "What is the current lead time from order to delivery for the wedding season?",
+      "Which pieces on the floor are made in-house versus by partner karigars?",
+      "Can I see archive or past bridal pieces in {aesthetic} styles?",
+      "What are the payment milestones and the cancellation policy?"
+    ]
+  }
+}
