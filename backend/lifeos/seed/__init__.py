@@ -26,7 +26,10 @@ def load_ambawatta(app, user_id: str = "u_default") -> str:
     run_log = [{"step": "seed", "status": "done",
                 "detail": f"Loaded {len(A.ENTITIES)} entities and {len(A.S)} sources researched on {A.ACCESSED}."}]
 
-    for spec in A.ENTITIES:
+    specs = [dict(x) for x in A.ENTITIES]
+    for spec in specs:
+        _apply_revision(spec, getattr(A, "REVISIONS", {}).get(spec["name"]))
+    for spec in specs:
         addr, relation, addr_src = spec["address"]
         attrs = {"tags": spec.get("tags", {}), "tag_basis": "inference"}
         e = app.s.insert("entities", {
@@ -68,3 +71,29 @@ def load_ambawatta(app, user_id: str = "u_default") -> str:
                                    "attempts": 1})
     app.rescore(pid)
     return pid
+
+
+def _apply_revision(spec: dict, rev: dict | None) -> None:
+    """Apply a later research pass to an entity spec. 'new:k' refers to the k-th added finding."""
+    if not rev:
+        return
+    base = len(spec.get("findings", []))
+    spec["findings"] = list(spec.get("findings", [])) + list(rev.get("add_findings", []))
+    resolve = lambda i: base + int(i.split(":")[1]) if isinstance(i, str) else i
+    for k in ("status", "notes", "summary", "kind", "address", "tags", "official_url"):
+        if k in rev:
+            spec[k] = rev[k]
+    if "price" in rev:
+        pf = rev.get("price_findings")
+        spec["price"] = {**rev["price"], "findings": [resolve(pf)] if pf is not None else []}
+    if "g" in rev:
+        rating, count = rev["g"][:2]
+        spec["findings"].append(("customer_experience", "reviews", f"Google Maps rating {rating} from {count} ratings.",
+                                 "gmaps", "customer_reported", "medium", "verified"))
+        spec["reviews"] = [r for r in spec.get("reviews", []) if not r[0].startswith("Google")] + \
+                          [("Google Maps", rating, count, "Aggregate rating at the Ambawatta store.", "gmaps", [])]
+    if "assess" in rev:
+        a = dict(spec.get("assess", {}))
+        for crit, (r, basis, why, idx) in rev["assess"].items():
+            a[crit] = (r, basis, why, [resolve(i) for i in idx])
+        spec["assess"] = a

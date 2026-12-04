@@ -603,3 +603,216 @@ ENTITIES += [
      "tags": {"aesthetic": ["glam", "contemporary"], "embroidery_style": ["sequin", "cutdana", "mirror"]},
      "price": {"min": 188680, "max": 312700, "confidence": "medium", "findings": [1]}},
 ]
+
+# ---- Full re-verification pass, 2026-11-01 ---------------------------------------
+# Presence checked on Google Maps (listing + pin inside the complex at ~28.526–28.528 N,
+# 77.184–77.185 E), brand store pages and press. Prices re-taken from each brand's own
+# BRIDAL collection where public; light/festive pieces are no longer used as entry prices.
+ACCESSED_2 = "2026-11-01"
+GMAPS = "https://www.google.com/maps/search/designer+clothing+store+Ambawatta+One+Mehrauli"
+S.update({
+    "gmaps": (GMAPS, "Google Maps — designer stores at Ambawatta One (listings, ratings)", "review_platform", "Google Maps", None, "medium"),
+    "rah_wmg_cost": ("https://www.wedmegood.com/blog/how-much-does-a-rimple-harpreet-narula-lehenga-cost/", "How much does a Rimple & Harpreet lehenga cost?", "blog", "WedMeGood", "2022-03-03", "medium"),
+    "rah_wmg": ("https://www.wedmegood.com/profile/Rimple-and-Harpreet-Narula-231", "Rimple & Harpreet Narula on WedMeGood (reviews)", "review_platform", "WedMeGood", None, "medium"),
+    "pk_bridal": ("https://www.payalkeyal.com/collections/bridal-lehenga", "Payal Keyal — bridal lehenga collection", "official", "Payal Keyal", None, "high"),
+    "pk_wmg_cost": ("https://www.wedmegood.com/blog/how-much-do-payal-keyal-lehengas-cost/", "How much do Payal Keyal lehengas cost?", "blog", "WedMeGood", "2022-08-25", "medium"),
+    "rm_bridal": ("https://ridhimehra.com/collections/the-bridal-edit-1", "Ridhi Mehra — The Bridal Edit", "official", "Ridhi Mehra", None, "high"),
+    "marwar_wmg": ("https://www.wedmegood.com/profile/Marwar-Couture-2486827", "Marwar Couture on WedMeGood (reviews)", "review_platform", "WedMeGood", None, "medium"),
+    "tt_official": ("https://www.talkingthreads.in/collections/the-bride", "Talking Threads — The Bride", "official", "Talking Threads", None, "high"),
+    "tt_wmg": ("https://www.wedmegood.com/profile/Talking-Threads-by-Pearl-Uppal-1875953", "Talking Threads on WedMeGood", "review_platform", "WedMeGood", None, "medium"),
+    "tt_ww": ("https://www.weddingwire.in/bridal-lehenga/talking-threads-by-pearl-uppal--e364829", "Talking Threads on WeddingWire", "review_platform", "WeddingWire", None, "medium"),
+    "mr_wmg": ("https://www.wedmegood.com/profile/Mrunalini-Rao-Design-88568/reviews", "Mrunalini Rao on WedMeGood (reviews)", "review_platform", "WedMeGood", "2025-07-07", "medium"),
+    "tah_bridal": ("https://taruntahiliani.com/collections/ss-25-bridal", "Tarun Tahiliani — SS25 Bridal", "official", "Tarun Tahiliani", None, "high"),
+    "shanti_amaranth": ("https://shantibanaras.com/products/banarasi-silk-lehenga-amaranth", "Shanti Banaras — Amaranth Banarasi silk lehenga", "official", "Shanti Banaras", None, "high"),
+    "jr_stores": ("https://jayantireddy.com/pages/stores", "Jayanti Reddy — stores", "official", "Jayanti Reddy", None, "high"),
+    "fsp_stores": ("https://falgunishanepeacock.in/stores.html", "Falguni Shane Peacock — stores", "official", "Falguni Shane Peacock", None, "high"),
+    "fsp_bridal": ("https://falgunishanepeacock.in/lehengas/bridal-lehengas.html", "Falguni Shane Peacock — bridal lehengas", "official", "Falguni Shane Peacock", None, "high"),
+    "osaa_fu": ("https://fashionunited.in/news/retail/osaa-opens-flagship-in-new-delhi/2020031124495", "Osaa opens flagship at Ambawatta One", "press", "FashionUnited", "2020-03-11", "medium"),
+    "osaa_wmg": ("https://www.wedmegood.com/profile/OSAA-by-Adarsh-70904", "Osaa by Adarsh on WedMeGood", "review_platform", "WedMeGood", "2021-12-09", "medium"),
+    "osaa_ppus": ("https://www.perniaspopupshop.com/osaa-by-adarsh-midnight-blue-mulberry-silk-zardosi-embroidered-bridal-lehenga-set-osaa102628.html", "Osaa midnight blue zardozi bridal lehenga (PPUS)", "marketplace", "Pernia's Pop-Up Shop", None, "medium"),
+    "jm_aza": ("https://www.azafashions.com/en-sg/designers/jigar-mali/2994", "Jigar Mali at Aza (prices)", "marketplace", "Aza Fashions", None, "medium"),
+    "dj_aza": ("https://www.azafashions.com/designers/dolly-j-lehengas-for-women", "Dolly J lehengas at Aza (prices)", "marketplace", "Aza Fashions", None, "medium"),
+    "aisha_ppus": ("https://www.perniaspopupshop.com/aisha-rao-silver-banarasi-tissue-brocade-applique-embellished-lehenga-set-aaoc092537.html", "Aisha Rao silver Banarasi tissue lehenga (PPUS)", "marketplace", "Pernia's Pop-Up Shop", None, "medium"),
+    "liz_wmg": ("https://www.wedmegood.com/profile/Liz-Paul-830/reviews", "Liz Paul on WedMeGood (reviews)", "review_platform", "WedMeGood", "2023-02-13", "medium"),
+    "kam_wmg": ("https://www.wedmegood.com/profile/Kamaali-Couture-635", "Kamaali Couture on WedMeGood", "review_platform", "WedMeGood", "2021-02-18", "medium"),
+    "madsam_lbb": ("https://lbb.in/places/Madsam-Tinzin-shahpur-jat-9e93a5", "Madsam Tinzin, Shahpur Jat (LBB)", "directory", "LBB", None, "medium"),
+    "lbb_amb": ("https://lbb.in/delhi/ambwatta-one-designer-wedding-wear/", "Designer labels at Ambawatta Complex (LBB)", "directory", "LBB", None, "low"),
+    "supria_site": ("https://supriamunjal.com/", "Supria Munjal — official site", "official", "Supria Munjal", None, "high"),
+})
+
+REVISIONS = {
+    "Rimple & Harpreet Narula": dict(
+        price={"min": 400000, "max": 1000000, "confidence": "medium"},
+        add_findings=[
+            ("commercial", "bridal_price_range", "Bridal lehengas start around ₹4L and run to ₹9–10L; most popular bridal pieces ₹5–5.5L. Light (gota) lehengas ₹1.7–3L are for smaller functions.", "rah_wmg_cost", "third_party", "medium", "verified"),
+            ("customer_experience", "reviews", "WedMeGood: ~63 ratings, overwhelmingly 5-star. Praise for royal, distinctive handwork, attentive staff, on-time delivery and remote fittings. One detailed complaint: delivered colour/embroidery and fit differed from the order and the trial ran a week late.", "rah_wmg", "customer_reported", "medium", "verified")],
+        price_findings="new:0", g=(4.7, 160),
+        assess={"customer_experience": (4.0, "evidence", "Strong ratings on Google (4.7, 160) and WedMeGood; one serious order dispute.", ["new:1"])}),
+    "Talking Threads": dict(
+        status="unverified",
+        notes="Not inside Ambawatta One: its Google Maps pin is about 700 m east, and WedMeGood gives 5 Kalka Das Marg, Seth Sarai. Nearby, so still easy to visit on the same trip.",
+        price={"min": 150000, "max": 350000, "confidence": "high"},
+        add_findings=[
+            ("commercial", "bridal_price_range", "Brand's own bridal page gives wedding-day lehengas at ₹1.5L–₹3.5L.", "tt_official", "official_claim", "high", "verified"),
+            ("presence", "address", "WedMeGood lists 5, Kalka Das Marg, Seth Sarai, Mehrauli; Google Maps pins the flagship ~700 m east of Ambawatta One.", "tt_wmg", "third_party", "medium", "verified"),
+            ("customer_experience", "reviews", "Small samples elsewhere: 5.0 from 3 reviews on WedMeGood, 1 review on WeddingWire; 45–60 day delivery, 50% to book.", "tt_ww", "customer_reported", "low", "verified")],
+        price_findings="new:0"),
+    "Payal Keyal": dict(
+        price={"min": 366600, "max": 688000, "confidence": "high"},
+        add_findings=[
+            ("commercial", "bridal_price_range", "Brand's own bridal collection: ₹3.67L–₹6.88L on the first 24 of 79 pieces. The ₹1–2L 'starting' band on WeddingWire is not borne out.", "pk_bridal", "verified_fact", "high", "verified"),
+            ("presence", "address", "Google Maps pins the store inside Ambawatta One.", "gmaps", "third_party", "medium", "verified")],
+        price_findings="new:0"),
+    "Mrunalini Rao": dict(
+        status="verified", address=("Shop G-3, Ground Floor, H-5/12, Ambawatta One, Mehrauli", "at", "gmaps"),
+        price={"min": 400000, "max": 443000, "confidence": "medium"},
+        add_findings=[
+            ("commercial", "bridal_price_range", "Heavy bridal sets online run ≈₹4.0–4.4L. The ≈₹1.5L piece is a light jacket lehenga, not bridal.", "mr_ppus_maroon", "verified_fact", "medium", "verified"),
+            ("customer_experience", "reviews", "Google 4.0 (21) for the Ambawatta store. WedMeGood 4.9 (10): designer translates ideas well, comfortable fits, supportive alterations; one early order mismatch later fixed.", "mr_wmg", "customer_reported", "medium", "verified")],
+        price_findings="new:0", g=(4.0, 21),
+        assess={"customer_experience": (4.0, "evidence", "Good reviews, small samples; Google rating lower than peers.", ["new:1"])}),
+    "Shanti Banaras": dict(
+        address=("1st Floor, Ambawatta One, Kalka Das Marg", "at", "gmaps"),
+        price={"min": 210000, "max": 280000, "confidence": "low"},
+        add_findings=[
+            ("commercial", "bridal_price_range", "Own site lists a Banarasi silk lehenga at ₹2.1L; a jamdani lehenga on Pernia was ≈₹2.8L. Heavy bridal pricing not published.", "shanti_amaranth", "verified_fact", "medium", "verified"),
+            ("customer_experience", "reviews", "Google Maps 5.0 from 30 ratings for the Ambawatta store (opened April 2026).", "gmaps", "customer_reported", "low", "verified")],
+        price_findings="new:0", g=(5.0, 30),
+        assess={"customer_experience": (4.0, "inference", "Very positive but small, recent rating sample.", ["new:1"])}),
+    "Marwar Couture": dict(
+        status="verified", address=("Ambawatta complex (Google Maps listing)", "at", "gmaps"),
+        add_findings=[
+            ("presence", "address", "Google Maps lists a Marwar Couture store in the Ambawatta complex (4.3 from 40 ratings).", "gmaps", "third_party", "medium", "verified"),
+            ("customer_experience", "complaints", "WedMeGood's only two reviews are 1-star: missed and shifting trial/delivery dates, wrong or incomplete items, unanswered calls, no accountability.", "marwar_wmg", "customer_reported", "medium", "verified")],
+        g=(4.3, 40),
+        assess={"customer_experience": (2.0, "evidence", "Two detailed 1-star reviews on delivery and accountability; Google rating middling.", ["new:1"])}),
+    "Aza Fashions (Ambawatta)": dict(
+        price={"min": 96749, "max": 770000, "confidence": "low"}, price_findings=4, g=(4.8, 905),
+        notes="Multi-designer: prices depend on the label. A few bridal-tagged pieces start near ₹1L online; most bridal racks are ₹2.5L+.",
+        assess={"customer_experience": (4.5, "evidence", "Google Maps 4.8 from 905 ratings.", ["new:0"])},
+        add_findings=[("customer_experience", "reviews", "Google Maps 4.8 from 905 ratings.", "gmaps", "customer_reported", "medium", "verified")]),
+    "Carma (Ambawatta)": dict(g=(4.2, 5)),
+    "Ridhi Mehra": dict(
+        price={"min": 198800, "max": 396800, "confidence": "high"}, g=(5.0, 6),
+        add_findings=[("commercial", "bridal_price_range", "Brand's own Bridal Edit: ₹1.99L–₹3.97L on the first 19 of 65 pieces.", "rm_bridal", "verified_fact", "high", "verified")],
+        price_findings="new:0"),
+    "JADE by Monica & Karishma": dict(
+        price={"min": 186472, "max": 186472, "confidence": "low"}, g=(4.4, 20),
+        add_findings=[("commercial", "bridal_price_range", f"One older bridal listing on Pernia at $2,119 (≈₹1.86L, {USD}); current couture pricing not public and likely higher.", "jade_outlook", "third_party", "low", "unverified")],
+        price_findings="new:0"),
+    "Manish Malhotra": dict(g=(4.1, 205)),
+    "Tarun Tahiliani": dict(
+        price={"min": 800500, "max": 1264000, "confidence": "high"},
+        add_findings=[("commercial", "bridal_price_range", "Brand's own SS25 bridal collection: ₹8.0L–₹12.6L.", "tah_bridal", "verified_fact", "high", "verified")],
+        price_findings="new:0"),
+    "Anita Dongre": dict(
+        address=("H-05, Qutab Garden, 12 Kalka Das Marg (connected complex)", "adjacent", "gmaps"),
+        notes="Google Maps places it in Qutab Garden, the complex connected to Ambawatta One. INR bridal prices aren't shown publicly (the US store lists $1,950–$15,390).",
+        g=(4.8, 510)),
+    "Jayanti Reddy": dict(
+        status="verified", notes="Brand's own store page lists this flagship; it's next to Ridhi Mehra's H 5/3A–5/4A units, so the earlier 'possible move' flag was wrong.",
+        add_findings=[("presence", "address", "Brand's store page lists the Delhi flagship at H5/3 & H5/4, ground floor, Ambawatta One; Google Maps pin agrees.", "jr_stores", "official_claim", "high", "verified")]),
+    "Shasha Gaba": dict(
+        notes="Only a 2021 opening report places it here; Google Maps has no pin in the complex. Treat as closed or moved until confirmed."),
+    "Falguni Shane Peacock": dict(
+        status="verified", address=("H 5/5, Ambawatta One, Kalka Das Marg", "at", "fsp_stores"),
+        notes="Brand's own store page lists this flagship (Carma also lists H-5/5; both appear on Google Maps).",
+        summary="Glamorous, embellishment-heavy couture with feathers and full skirts.",
+        price={"min": 295000, "max": 495000, "confidence": "high"}, g=(4.7, 230),
+        tags={"aesthetic": ["glam", "contemporary"], "embroidery_style": ["sequin"]},
+        add_findings=[
+            ("presence", "address", "Brand's store page lists Ambawatta One, H 5/5.", "fsp_stores", "official_claim", "high", "verified"),
+            ("commercial", "bridal_price_range", "Brand's own bridal page: ₹2.95L–₹4.95L (first 24 of 187).", "fsp_bridal", "verified_fact", "high", "verified"),
+            ("customer_experience", "reviews", "Google Maps 4.7 from 230 ratings.", "gmaps", "customer_reported", "medium", "verified")],
+        price_findings="new:1",
+        assess={"craftsmanship": (3.5, "inference", "Heavy embellishment; glam over heritage.", []),
+                "collection_diversity": (4.0, "evidence", "Very large bridal range.", ["new:1"]),
+                "customer_experience": (4.0, "evidence", "Google 4.7 (230).", ["new:2"]),
+                "reputation": (4.5, "evidence", "Long-established couture house.", ["new:0"])}),
+    "Nidhi Tholia": dict(status="likely", notes="Google Maps pins a NIDHI THOLIA store inside the complex; no current price or review data found.",
+        add_findings=[("presence", "address", "Google Maps place pin sits inside Ambawatta One.", "gmaps", "third_party", "medium", "verified")]),
+    "Osaa by Adarsh": dict(
+        status="verified", address=("H5/3, Ward No 1, Ambawatta One, Kalka Das Marg", "at", "gmaps"),
+        summary="Bridal couture label (Hyderabad origin) with zardozi, French-knot and aari work on silks; Delhi flagship since 2020.",
+        notes=None, price={"min": 250000, "max": 600000, "confidence": "medium"}, g=(4.9, 215),
+        tags={"aesthetic": ["old_world_royal"], "embroidery_style": ["zardozi", "aari"], "fabric": ["raw_silk", "organza", "tulle"]},
+        add_findings=[
+            ("presence", "address", "Flagship opened at Ambawatta One in 2020; Google Maps shows it open at H5/3 with 4.9 from 215 ratings.", "osaa_fu", "third_party", "high", "verified"),
+            ("commercial", "bridal_price_range", f"WedMeGood starting band ₹2.5L–₹6L; a mulberry-silk zardozi bridal set on Pernia is $3,492 (≈₹3.07L, {USD}).", "osaa_wmg", "third_party", "medium", "verified"),
+            ("customer_experience", "reviews", "Google 4.9 (215). WedMeGood 3.9 (4, last 2021): help customising colours and details; one complaint of a blouse delivered two months late.", "osaa_wmg", "customer_reported", "medium", "verified")],
+        price_findings="new:1",
+        assess={"craftsmanship": (4.0, "evidence", "Zardozi, French knot and aari hand embroidery listed.", ["new:1"]),
+                "collection_diversity": (3.5, "inference", "Bridal-focused range.", []),
+                "customer_experience": (4.0, "evidence", "Very high Google rating; one late-delivery complaint.", ["new:2"]),
+                "reputation": (3.5, "evidence", "Established bridal label with press coverage.", ["new:0"])}),
+    "Reynu Taandon & Nikhita": dict(status="out_of_scope", notes="Google Maps places Mynah Designs (Reynu Taandon + Nikhita) in West Delhi, not Ambawatta One."),
+    "Mad Sam Tin Zin": dict(status="out_of_scope", notes="Current store is in Shahpur Jat; evening wear rather than bridal.",
+        add_findings=[("presence", "address", "Directory lists the Delhi store in Shahpur Jat.", "madsam_lbb", "third_party", "medium", "verified")]),
+    "Warehouse by Mudita": dict(status="out_of_scope", notes="No Ambawatta One store on Google Maps; its listing is a head office elsewhere in South Delhi."),
+    "Ensemble": dict(status="verified", kind="multi_designer_store",
+        address=("First Floor, Qutab Gardens, H 5/12, Kalka Das Marg (connected complex)", "adjacent", "gmaps"),
+        notes="Tahiliani-founded multi-designer store in the connected Qutab Garden block. Google Maps 4.8 (26).", g=(4.8, 26)),
+    "Kalki": dict(status="out_of_scope", notes="Kalki's own pages list Delhi stores in South Ex 2 and Pitampura; nothing on Google Maps in the complex."),
+    "Jigar Mali": dict(
+        address=("Ground Floor, H-5/11, Ambawatta One (by appointment)", "at", "gmaps"),
+        price={"min": 267900, "max": 334900, "confidence": "medium"},
+        add_findings=[("commercial", "bridal_price_range", "Bridal-labelled sets at Aza ₹2.68L–₹3.35L; lighter lehenga and jacket sets ₹1.2L–₹1.7L.", "jm_aza", "verified_fact", "medium", "verified")],
+        price_findings="new:0"),
+    "Supria Munjal": dict(address=("Shop F-2, H5/12, Ambawatta One", "at", "gmaps"), g=(5.0, 2)),
+}
+
+ENTITIES += [
+    {"name": "Dolly J", "kind": "designer_label", "status": "likely", "official_url": None,
+     "address": ("Ambawatta One (Google Maps pin; unit not shown)", "at", "gmaps"),
+     "summary": "Delhi label known for textile work and soft, romantic embroidery.",
+     "notes": "Found while re-checking. Google Maps pins it inside the complex; a directory also lists it at Ambawatta.",
+     "findings": [
+        ("presence", "address", "Google Maps pins Dolly J inside Ambawatta One; a directory also lists it there.", "gmaps", "third_party", "medium", "verified"),
+        ("commercial", "bridal_price_range", "Bridal-labelled sets at Aza ₹3.18L–₹5.25L; corset/skirt sets from ₹65k.", "dj_aza", "verified_fact", "medium", "verified")],
+     "tags": {"aesthetic": ["pastel_modern", "contemporary"], "colour": ["pastel"]},
+     "price": {"min": 318200, "max": 525000, "confidence": "medium", "findings": [1]},
+     "assess": {"collection_diversity": (4.0, "evidence", "Bridal plus a large festive range.", [1])}},
+    {"name": "Aisha Rao", "kind": "designer_label", "status": "verified", "official_url": None,
+     "address": ("G4, Block C, Ambawatta One, Kalka Das Marg", "at", "gmaps"),
+     "summary": "Label known for applique and embellished occasion wear, including Banarasi tissue pieces.",
+     "notes": "Found while re-checking on Google Maps.",
+     "findings": [
+        ("presence", "address", "Google Maps lists Aisha Rao at G4, Block C, Ambawatta One (4.7 from 12).", "gmaps", "third_party", "medium", "verified"),
+        ("commercial", "bridal_price_range", f"A silver Banarasi tissue applique lehenga on Pernia is $4,391 (≈₹3.86L, {USD}); bridal range not published.", "aisha_ppus", "verified_fact", "low", "verified")],
+     "tags": {"embroidery_style": ["mirror"], "fabric": ["banarasi_brocade", "tissue", "tulle"]},
+     "price": {"min": 386408, "max": 386408, "confidence": "low", "findings": [1]},
+     "reviews": [("Google Maps", 4.7, 12, "Small sample.", "gmaps", [])]},
+    {"name": "Ogaan", "kind": "multi_designer_store", "status": "verified", "official_url": "https://www.ogaan.com",
+     "address": ("H-5/3 & H-5/4, 1st Floor, Ambawatta One", "at", "gmaps"),
+     "summary": "Multi-designer store with a wedding edit from many labels.",
+     "notes": "Found while re-checking on Google Maps.",
+     "findings": [("presence", "address", "Google Maps lists Ogaan on the 1st floor of H-5/3 & H-5/4 (4.4 from 30).", "gmaps", "third_party", "medium", "verified")],
+     "reviews": [("Google Maps", 4.4, 30, "Aggregate only.", "gmaps", [])],
+     "assess": {"collection_diversity": (4.5, "inference", "Multi-designer wedding store.", [0])}},
+    {"name": "Kamaali Couture", "kind": "designer_label", "status": "likely", "official_url": None,
+     "address": ("1st Floor, Ambawatta One, Kalka Das Marg", "at", "gmaps"),
+     "summary": "Modern couture with strong silhouettes and finishing.",
+     "notes": "Google Maps lists it in the complex; WedMeGood still shows a Defence Colony address. Confirm.",
+     "findings": [
+        ("presence", "address", "Google Maps lists Kamaali Couture on the 1st floor of Ambawatta One (4.5 from 70).", "gmaps", "third_party", "medium", "verified"),
+        ("customer_experience", "reviews", "WedMeGood 4.8 (37, last 2021): praise for finishing, modern cuts, comfortable fit, honest advice and on-time delivery.", "kam_wmg", "customer_reported", "medium", "verified"),
+        ("commercial", "bridal_price_range", "No bridal lehenga prices published.", None, "unavailable", "low", "unverified")],
+     "tags": {"aesthetic": ["contemporary"]},
+     "reviews": [("Google Maps", 4.5, 70, "Aggregate only.", "gmaps", [])],
+     "assess": {"customer_experience": (4.5, "evidence", "Consistently positive reviews.", [1])}},
+    {"name": "Liz Paul", "kind": "designer_label", "status": "verified", "official_url": None,
+     "address": ("Ambawatta One complex, Kalka Das Marg", "at", "gmaps"),
+     "summary": "Delhi bridal label known for colourful, multi-hued lehengas.",
+     "notes": "Found while re-checking on Google Maps.",
+     "findings": [
+        ("presence", "address", "Google Maps lists Liz Paul in the Ambawatta One complex (4.7 from 58).", "gmaps", "third_party", "medium", "verified"),
+        ("customer_experience", "reviews", "WedMeGood 4.7 (21, last 2023): distinctive colourful bridal designs, good fit, on-time delivery; one complaint about rude treatment.", "liz_wmg", "customer_reported", "medium", "verified"),
+        ("commercial", "bridal_price_range", "No bridal prices published; one reviewer calls prices reasonable.", None, "unavailable", "low", "unverified")],
+     "tags": {"aesthetic": ["maximalist"], "colour": ["jewel_tone"]},
+     "reviews": [("Google Maps", 4.7, 58, "Aggregate only.", "gmaps", [])],
+     "assess": {"customer_experience": (4.5, "evidence", "Mostly very positive reviews.", [1])}},
+    {"name": "Sahil Kochhar", "kind": "designer_label", "status": "out_of_scope",
+     "address": ("Ambawatta One, Kalka Das Marg", "at", "gmaps"),
+     "notes": "Menswear flagship — useful for the groom, not for a bridal lehenga.",
+     "findings": [("presence", "address", "Google Maps lists the flagship in Ambawatta One (4.1 from 16).", "gmaps", "third_party", "medium", "verified")]},
+]

@@ -130,7 +130,7 @@ class SeedAndRankingTests(unittest.TestCase):
         rah = self.app.s.one("SELECT * FROM entities WHERE project_id=? AND name LIKE 'Rimple%'", [self.pid])
         self.assertNotIn(rah["id"], [s["entity_id"] for s in self.app.ranking(self.pid)["shortlist"]])
         self.app.record_decision(DEFAULT_USER, "budget_revised", self.pid,
-                                 payload={"budget": {"min": 100000, "max": 300000, "currency": "INR"}})
+                                 payload={"budget": {"min": 100000, "max": 500000, "currency": "INR"}})
         self.assertIn(rah["id"], [s["entity_id"] for s in self.app.ranking(self.pid)["shortlist"]])
 
     def test_report_sections(self):
