@@ -531,3 +531,75 @@ ENTITIES = [
      "notes": "Jewellery, not bridal apparel.",
      "findings": [("presence", "address", "Jewellery brand's flagship is at Ambawatta One.", "amaris", "official_claim", "high", "verified")]},
 ]
+
+# ---- Added 2026-11-01 after the user reported missing labels -----------------
+S.update({
+    "jm_official": ("https://jigarmali.com/pages/contact", "Jigar Mali — contact & stores", "official", "Jigar Mali", None, "high"),
+    "jm_ppus": ("https://www.perniaspopupshop.com/jigar-mali-purple-banarasi-hand-embroidered-lehenga-set-jgml092517.html", "Jigar Mali purple Banarasi hand-embroidered lehenga (PPUS)", "marketplace", "Pernia's Pop-Up Shop", None, "medium"),
+    "supria_outlook": ("https://luxe.outlookindia.com/fashion-beauty/couture/designer-supriya-manjal-opens-flagship-store-in-delhi-along-with-her-debut-bridal-line", "Supria Munjal opens Delhi flagship with debut bridal line", "press", "Outlook Luxe", "2025-11-24", "high"),
+    "isa_official": ("https://isabydollywahal.com/locate-us", "Isa by Dolly Wahal — locate us", "official", "Isa by Dolly Wahal", None, "high"),
+    "swish_official": ("https://swishbydolcyandsimran.com/pages/store-locator", "Swish by Dolcy and Simran — store locator", "official", "Swish by Dolcy and Simran", None, "high"),
+    "swish_aza": ("https://www.azafashions.com/en-us/designers/swish-by-dolcy-and-simran/4136", "Swish by Dolcy and Simran at Aza (prices)", "marketplace", "Aza Fashions", None, "medium"),
+})
+
+ENTITIES += [
+    {
+        "name": "Jigar Mali", "kind": "designer_label", "status": "verified",
+        "official_url": "https://jigarmali.com",
+        "address": ("Ambawatta One, Mehrauli, New Delhi (by appointment, 10am–7pm)", "at", "jm_official"),
+        "summary": "Delhi label working heavily with Banarasi textiles and hand embroidery; Ambawatta One studio is by appointment.",
+        "notes": "Missed in the first pass; added after you flagged it. Also has a space at The DhanMill, Chhatarpur.",
+        "findings": [
+            ("presence", "address", "Brand's own contact page lists Ambawatta One, Mehrauli (by appointment) and The DhanMill Compound, Chhatarpur.", "jm_official", "official_claim", "high", "verified"),
+            ("presence", "verified_current", "Hosted a Meet the Designer event at Aza Ambawatta on 11 July 2026.", "aza_event", "official_claim", "high", "verified"),
+            ("collection", "fabrics", "Current lehenga: Banarasi base, chiniya silk blouse, organza dupatta, with hand embroidery.", "jm_ppus", "official_claim", "medium", "verified"),
+            ("commercial", "bridal_price_range", f"That Banarasi lehenga set is listed at $2,212 (≈₹1.95L, {USD}); 25–30 day lead time. One listing only.", "jm_ppus", "verified_fact", "medium", "verified"),
+            ("customer_experience", "reviews", "No customer review data found.", None, "unavailable", "low", "unverified"),
+        ],
+        "tags": {"aesthetic": ["heritage_textile"], "historical_influence": ["banaras_weaving"],
+                 "fabric": ["banarasi_brocade", "organza"], "colour": ["purple", "jewel_tone"]},
+        "price": {"min": 194656, "max": 194656, "confidence": "low", "findings": [3]},
+        "assess": {
+            "craftsmanship": (3.5, "inference", "Banarasi base with hand embroidery; technique not specified.", [2]),
+            "collection_diversity": (3.5, "inference", "Lehengas, sarees and shararas sold through major stores.", [2]),
+            "reputation": (3.5, "evidence", "Featured designer at Aza's Ambawatta store in 2026.", [1]),
+            "customer_experience": (None, "unknown", "No reviews found.", [4]),
+        },
+        "items": [
+            ("Purple Banarasi hand-embroidered lehenga", "Banarasi lehenga with chiniya silk blouse and organza dupatta.",
+             {"fabric": ["banarasi_brocade", "organza"], "colour": ["purple"], "historical_influence": ["banaras_weaving"], "aesthetic": ["heritage_textile"]}, 194656, USD, "jm_ppus"),
+        ],
+    },
+    {
+        "name": "Supria Munjal", "kind": "designer_label", "status": "verified",
+        "official_url": None,
+        "address": ("Ambawatta, Mehrauli (1,550 sq ft flagship; unit not published)", "at", "supria_outlook"),
+        "summary": "Opened a Delhi flagship in Nov 2025 with a debut bridal line, Varda Veeda, inspired by Kashmir.",
+        "notes": "Press says 'Ambawatta' without a unit number. Not in the first pass.",
+        "findings": [
+            ("presence", "address", "Luxury press reported a 1,550 sq ft Delhi flagship in Ambawatta (Nov 2025).", "supria_outlook", "third_party", "high", "verified"),
+            ("collection", "bridal_collections", "Debut bridal line draws on Kashmiri architectural motifs in a muted palette, positioned as slow luxury with detailed handwork.", "supria_outlook", "third_party", "medium", "verified"),
+            ("commercial", "bridal_price_range", "No price information found.", None, "unavailable", "low", "unverified"),
+        ],
+        "tags": {"aesthetic": ["heritage_textile"], "historical_influence": ["kashmiri"], "colour": ["pastel"]},
+        "price": None,
+        "assess": {
+            "craftsmanship": (3.5, "inference", "Collection is positioned on detailing; no independent technique evidence.", [1]),
+            "reputation": (3.0, "inference", "Newer bridal entrant; covered by luxury press.", [0]),
+        },
+        "items": [],
+    },
+    {"name": "Isa by Dolly Wahal", "kind": "designer_label", "status": "unverified",
+     "address": ("Not listed at Ambawatta One (official site: Santacruz West, Mumbai)", "elsewhere", "isa_official"),
+     "notes": "You mentioned this label. Its own site lists only a Mumbai studio, with Delhi availability through Aza Defence Colony. It may be stocked or popping up at Aza Ambawatta — confirm in store.",
+     "findings": [("presence", "address", "Official location page lists a Mumbai flagship and Aza Defence Colony as the Delhi stockist; no Ambawatta store.", "isa_official", "official_claim", "high", "verified")]},
+    {"name": "Swish by Dolcy and Simran", "kind": "designer_label", "status": "unverified",
+     "address": ("Not listed at Ambawatta One (official locator: Chhatarpur, Delhi; Indore)", "elsewhere", "swish_official"),
+     "notes": "You mentioned this label. Its own store locator lists Chhatarpur (100 Feet Rd) and Indore, not Ambawatta One. Confirm before visiting.",
+     "findings": [
+        ("presence", "address", "Official store locator lists stores on 100 Feet Rd, Chhatarpur, and in Indore.", "swish_official", "official_claim", "high", "verified"),
+        ("commercial", "bridal_price_range", "Bridal lehengas on Aza run ₹1.89L–₹3.13L; non-bridal sets from about ₹40k.", "swish_aza", "verified_fact", "medium", "verified"),
+        ("collection", "embroidery", "Listings centre on 3D sequin, cutdana, crystal and mirror embellishment.", "swish_aza", "official_claim", "medium", "verified")],
+     "tags": {"aesthetic": ["glam", "contemporary"], "embroidery_style": ["sequin", "cutdana", "mirror"]},
+     "price": {"min": 188680, "max": 312700, "confidence": "medium", "findings": [1]}},
+]

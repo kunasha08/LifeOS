@@ -31,7 +31,10 @@ def generate_shortlist(profile: dict, scored: list[dict], entities: dict[str, di
             excluded.append({**_ref(e, s), "reason": "Current presence at the location is not verified; confirm before considering."})
             continue
         budget_row = next((c for c in s["criteria"] if c["criterion_id"] in budget_ids), None)
-        if budget_row and budget_row["rating"] is not None and budget_row["rating"] <= 2:
+        crit = next((c for c in profile["evaluation"]["criteria"] if c["id"] in budget_ids), None)
+        price_conf = ((e.get("attributes") or {}).get(crit["entity_field"]) or {}).get("confidence") if crit else None
+        # A single low-confidence price point never excludes on its own.
+        if budget_row and budget_row["rating"] is not None and budget_row["rating"] <= 2 and price_conf != "low":
             excluded.append({**_ref(e, s), "reason": "Price evidence puts it well above budget. " + budget_row["rationale"]})
             continue
         if s["known_criteria"] < min_known:
