@@ -816,3 +816,13 @@ ENTITIES += [
      "notes": "Menswear flagship — useful for the groom, not for a bridal lehenga.",
      "findings": [("presence", "address", "Google Maps lists the flagship in Ambawatta One (4.1 from 16).", "gmaps", "third_party", "medium", "verified")]},
 ]
+
+# Official sites for automatic research (found during the 31 Oct – 1 Nov research).
+OFFICIAL_URLS = {
+    "Talking Threads": "https://www.talkingthreads.in", "Falguni Shane Peacock": "https://falgunishanepeacock.in",
+    "Jayanti Reddy": "https://jayantireddy.com", "Tarun Tahiliani": "https://taruntahiliani.com",
+    "Supria Munjal": "https://supriamunjal.com", "Isa by Dolly Wahal": "https://isabydollywahal.com",
+    "Swish by Dolcy and Simran": "https://swishbydolcyandsimran.com", "Anita Dongre": "https://www.anitadongre.com",
+}
+for _name, _url in OFFICIAL_URLS.items():
+    REVISIONS.setdefault(_name, {})["official_url"] = _url

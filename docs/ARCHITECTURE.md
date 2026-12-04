@@ -20,12 +20,16 @@ Interface      frontend/ (SPA)  ──HTTP JSON──►  lifeos/server.py (rout
 Capability     lifeos/service.py  ── LifeOS: projects, runs, scoring, shortlist, calibration, decisions
                  ├─ research/requirements.py   Step 1  NL → requirements (LLM or rules), user confirms
                  ├─ research/discovery.py      Steps 2–4  search → sources → entities, dedupe, ledger
+                 ├─ research/presence.py       Places discovery, distance-based verification, review themes
+                 ├─ research/enrich.py         official-site research: prices, collection items, attribute tags
                  ├─ research/scoring.py        Step 6  range_fit | attribute_match | assessed
                  └─ research/outputs.py        Step 7  shortlist, exclusions, questions, visit order, bibliography
 Personal intel lifeos/preferences.py  explicit/inferred/temporary/constraint/historical, scoped, sensitive flag
 Domain config  lifeos/profiles/*.json  validated; also storable via POST /api/profiles
 Data           lifeos/store.py + schema.sql (SQLite now, Postgres-ready)
-Providers      lifeos/providers/  LLM + search adapters with usage/cost metering
+Providers      lifeos/providers/  LLM, search and Google Places adapters with usage/cost metering
+Web            lifeos/web/  polite fetcher (robots.txt, rate limit, retries, cache, optional headless) + extractors
+CLI            lifeos/cli.py  doctor · live-check · research · projects
 ```
 
 Nothing under `research/` or `service.py` mentions bridal, lehengas or Ambawatta. Domain knowledge lives only in profiles (`bridal_designer_research.json`, `wedding_venue_research.json`) and seed data (`seed/ambawatta.py`).
@@ -70,7 +74,7 @@ Every finding: entity, project, category (profile dimension), content (paraphras
 | GET | `/api/projects/{id}/ranking` | Ranking, shortlist, exclusions with reasons |
 | POST | `/api/projects/{id}/shortlist` | `{entity_id, status: saved|rejected|recommended, reason}` |
 | GET | `/api/projects/{id}/report` | Directory, price positioning, questions, visit order, bibliography |
-| POST | `/api/projects/{id}/runs` | Start background discovery run |
+| POST | `/api/projects/{id}/runs` | Start a background run: `{kind: discovery|verify|enrich|full, entity_ids?}` |
 | GET | `/api/runs/{id}` | Run status, log, usage/cost |
 | GET/POST | `/api/projects/{id}/calibration` | Items / vote `{item_id, vote}` or compare `{winner_id, loser_id}` |
 | GET | `/api/entities/{id}` | Profile, findings with sources, reviews, items, score breakdown, decisions |
@@ -83,10 +87,12 @@ Every finding: entity, project, category (profile dimension), content (paraphras
 
 ## 8. Known limitations
 
-* **Coverage is not complete.** No current official tenant directory for Ambawatta One was found publicly. 26 entities were identified from brand pages, press and directories; 10 remain unverified (mostly 2021–22 listings). The ledger shows each case.
+* **Coverage is not complete.** No current official tenant directory for Ambawatta One was found publicly. 36 entities are recorded after a full re-verification on Google Maps, brand store pages and press (1 Nov 2026). The ledger shows each case.
 * Several price points come from marketplace listings in USD, converted at an assumed ₹88/USD.
 * Style tags are research inferences until the user calibrates; they are labelled as such.
 * Collection images are linked, not embedded, because reuse isn't licensed.
-* Live discovery needs API keys and is exercised in tests with fake providers; it was not run against live APIs from the build environment.
+* Live research was built in an environment without internet access. Every stage is covered by offline tests on recorded-style pages and fake Places results, but the first real run happens on your computer (`python3 -m lifeos.cli live-check`, then `research` with keys). Expect some site-specific fixes after that first run.
+* Reviews: Google Places returns the rating, count and up to 5 'most relevant' reviews per store, so review themes come from a small sample. WedMeGood and WeddingWire reviews are not fetched automatically (no official API). Reddit needs its official API and is not integrated.
+* Sites that only render with JavaScript need the optional headless browser.
 * The UI uses browser `prompt()` for short inputs (reasons, ratings) — functional, not final.
 * Single-user deployment; schema and service are multi-user ready (`user_id` everywhere) but there is no auth.

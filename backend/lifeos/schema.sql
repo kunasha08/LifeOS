@@ -245,3 +245,13 @@ CREATE TABLE IF NOT EXISTS tasks (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+-- Web fetch cache (polite crawling: avoid re-downloading within the TTL).
+CREATE TABLE IF NOT EXISTS http_cache (
+  url TEXT PRIMARY KEY,
+  status INTEGER NOT NULL,
+  content_type TEXT,
+  body TEXT,
+  final_url TEXT,
+  fetched_at TEXT NOT NULL
+);

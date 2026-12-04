@@ -282,7 +282,7 @@ function tabRequirements(el, p) {
       <div style="grid-column:1/-1"><label>Constraints (comma-separated)</label><input name="constraints" value="${esc((r.constraints || []).join(", "))}"></div>
       <div class="row" style="grid-column:1/-1"><small class="muted">Extracted by: ${esc(r.extracted_by || "—")}</small><span class="spacer"></span><button class="btn primary">${draft ? "Confirm & start" : "Save changes"}</button></div>
     </form>
-    <div class="row" style="margin:24px 0 8px"><h2 style="margin:0">Research runs</h2><span class="spacer"></span><button class="btn" id="run">Run discovery now</button></div>
+    <div class="row" style="margin:24px 0 8px"><h2 style="margin:0">Research runs</h2><span class="spacer"></span><button class="btn" id="run">Run full research</button></div>
     <div class="stack">${p.runs.map(runCard).join("") || `<p class="muted">No runs yet.</p>`}</div>`;
   const sel = el.querySelector("[name=profile_id]");
   api("/profiles").then((ps) => { sel.innerHTML = ps.map((x) => `<option value="${x.id}" ${x.id === (r.profile_id || p.profile_id) ? "selected" : ""}>${esc(x.label)}</option>`).join(""); });
@@ -303,7 +303,7 @@ function tabRequirements(el, p) {
   });
   $("#run").addEventListener("click", async () => {
     const run = await api(`/projects/${p.id}/runs`, { method: "POST", body: {} });
-    toast("Research run started in the background");
+    toast("Research started: finding stores, checking Google, reading brand sites");
     pollRun(run.id, p.id);
   });
 }
@@ -361,9 +361,19 @@ async function openEntity(id) {
         <div class="meta"><span class="ev-${f.evidence_type}">${esc(EVIDENCE[f.evidence_type] || f.evidence_type)}</span> · ${esc(f.confidence)} confidence · ${esc(f.verification_status)}
         ${f.source_url ? ` · <a href="${esc(f.source_url)}" target="_blank" rel="noopener">${esc(f.source_title)}</a>${f.source_published ? ` (${esc(f.source_published)})` : ""}` : ""}</div></div>`).join("")}`).join("")}
     ${e.decisions.length ? `<h3 style="margin-top:20px">Your decisions</h3>${e.decisions.map((d) => `<div class="finding">${esc(human(d.decision))} ${d.note ? "— " + esc(d.note) : ""} <small class="muted">${esc(d.created_at)}</small></div>`).join("")}` : ""}
+    <div class="row" style="margin-top:16px"><button class="btn small" id="rerun">Re-research this store</button><small class="muted">Checks Google and the brand's own site again</small></div>
     <h3 style="margin-top:20px">Log a decision</h3>
     <div class="row">${["visited", "contacted", "purchased"].map((d) => `<button class="btn small" data-decision="${d}">${human(d)}</button>`).join("")}</div>`;
   $("#drawer").hidden = false;
+  $("#rerun").addEventListener("click", async () => {
+    const run = await api(`/projects/${e.project_id}/runs`, { method: "POST", body: { kind: "full", entity_ids: [e.id] } });
+    toast("Re-researching this store…");
+    for (let i = 0; i < 90; i++) {
+      const r = await api(`/runs/${run.id}`);
+      if (["done", "failed", "skipped"].includes(r.status)) { toast(r.status === "done" ? "Updated" : `Research ${r.status} — see Requirements & runs`); openEntity(id); return; }
+      await new Promise((res) => setTimeout(res, 2000));
+    }
+  });
   document.querySelectorAll("[data-decision]").forEach((b) => b.addEventListener("click", async () => {
     const note = prompt("Any notes? (optional)") || null;
     await api("/decisions", { method: "POST", body: { decision: b.dataset.decision, project_id: e.project_id, entity_id: e.id, note } });
@@ -434,5 +444,5 @@ async function viewHistory() {
     <div class="card" style="margin-top:16px"><h2>Research runs</h2>${h.runs.map((r) => `<div class="finding"><b>${esc(r.project_name)}</b> · ${esc(r.kind)} · ${esc(r.status)}<div class="meta">${esc(r.created_at)}</div></div>`).join("")}</div>`;
 }
 
-api("/health").then((h) => ($("#providers").textContent = `AI: ${h.llm} · Search: ${h.search}`)).catch(() => {});
+api("/health").then((h) => ($("#providers").textContent = `AI: ${h.llm} · Search: ${h.search} · Places: ${h.places}`)).catch(() => {});
 router();

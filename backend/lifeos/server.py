@@ -38,7 +38,8 @@ class API:
     @route("GET", r"/api/health")
     def health(self, q, b):
         from .providers import get_llm, get_search
-        return {"ok": True, "llm": get_llm().name, "search": get_search().name}
+        from .providers import get_places
+        return {"ok": True, "llm": get_llm().name, "search": get_search().name, "places": get_places().name}
 
     # profiles
     @route("GET", r"/api/profiles")
@@ -80,7 +81,7 @@ class API:
 
     @route("POST", r"/api/projects/(?P<pid>[\w-]+)/runs")
     def start_run(self, q, b, pid):
-        return self.app.start_run(pid, b.get("kind", "discovery"))
+        return self.app.start_run(pid, b.get("kind", "full"), entity_ids=b.get("entity_ids"))
 
     @route("GET", r"/api/runs/(?P<rid>[\w-]+)")
     def get_run(self, q, b, rid):

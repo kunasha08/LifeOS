@@ -237,34 +237,98 @@ class LifeOS:
         }
 
     # -- research runs (background) ------------------------------------------------------
-    def start_run(self, project_id: str, kind: str = "discovery", background: bool = True) -> dict:
-        run = self.s.insert("research_runs", {"project_id": project_id, "kind": kind, "status": "queued"})
+    RUN_KINDS = ("discovery", "verify", "enrich", "full")
+
+    def start_run(self, project_id: str, kind: str = "full", background: bool = True,
+                  entity_ids: list[str] | None = None, providers: dict | None = None) -> dict:
+        """kind: discovery (search + places), verify (presence on Places), enrich (official sites), full (all three).
+        `providers` lets tests or callers inject llm/search/places/fetcher."""
+        if kind not in self.RUN_KINDS:
+            raise ValueError(f"kind must be one of {self.RUN_KINDS}")
+        run = self.s.insert("research_runs", {"project_id": project_id, "kind": kind, "status": "queued",
+                                              "log": [{"step": "queued", "entity_ids": entity_ids or "all"}]})
+        args = (run["id"], entity_ids, providers or {})
         if background:
-            t = threading.Thread(target=self._execute_run, args=(run["id"],), daemon=True)
+            t = threading.Thread(target=self._execute_run, args=args, daemon=True)
             self._threads[run["id"]] = t
             t.start()
         else:
-            self._execute_run(run["id"])
+            self._execute_run(*args)
         return self.s.get("research_runs", run["id"])
 
-    def _execute_run(self, run_id: str, max_attempts: int = 2):
+    def _providers(self, injected: dict) -> dict:
+        from .providers import get_places
+        from .web import Fetcher
+        return {"llm": injected.get("llm") or get_llm(), "search": injected.get("search") or get_search(),
+                "places": injected.get("places") or get_places(),
+                "fetcher": injected.get("fetcher") or Fetcher(self.s)}
+
+    def _execute_run(self, run_id: str, entity_ids: list[str] | None = None, injected: dict | None = None):
+        from .research import enrich, presence
         run = self.s.get("research_runs", run_id)
         p = self.s.get("research_projects", run["project_id"])
         prof = self.profile(p["profile_id"])
+        pv = self._providers(injected or {})
         usage, log = Usage(), []
-        llm, search = get_llm(), get_search()
-        for attempt in range(1, max_attempts + 1):
-            self.s.update("research_runs", run_id, {"status": "running", "attempts": attempt})
+        kind = run["kind"]
+        self.s.update("research_runs", run_id, {"status": "running", "attempts": 1})
+        progress = lambda: self.s.update("research_runs", run_id, {"log": log, "usage": usage.as_dict()})  # noqa: E731
+        did_something = False
+        try:
+            if kind in ("discovery", "full"):
+                r1 = discovery.run_discovery(self.s, p, prof, pv["llm"], pv["search"], usage, log)
+                if pv["places"].name != "none":
+                    r2 = presence.discover_places(self.s, p, prof, pv["places"], usage, log)
+                else:
+                    r2 = {"skipped": True}
+                    log.append({"step": "places_discovery", "status": "skipped", "detail": "No Places key (set GOOGLE_PLACES_API_KEY)."})
+                did_something |= not (r1.get("skipped") and r2.get("skipped"))
+                progress()
+
+            targets = self._run_targets(p["id"], entity_ids)
+            if kind in ("verify", "full"):
+                if pv["places"].name == "none":
+                    log.append({"step": "verify", "status": "skipped", "detail": "No Places key (set GOOGLE_PLACES_API_KEY)."})
+                else:
+                    for e in targets:
+                        did_something |= self._per_entity(log, e, "verify",
+                            lambda e=e: presence.verify_entity(self.s, p, prof, e, pv["places"], usage, log))
+                        progress()
+                    targets = self._run_targets(p["id"], entity_ids)
+
+            if kind in ("enrich", "full"):
+                for e in targets:
+                    did_something |= self._per_entity(log, e, "enrich",
+                        lambda e=e: enrich.enrich_entity(self.s, p, prof, self.s.get("entities", e["id"]),
+                                                         pv["fetcher"], pv["llm"], pv["search"], usage, log))
+                    progress()
+                usage_fetch = getattr(pv["fetcher"], "stats", None)
+                if usage_fetch:
+                    log.append({"step": "fetch_stats", **usage_fetch})
+            self.rescore(p["id"])
+            self.s.update("research_runs", run_id, {"status": "done" if did_something else "skipped",
+                                                    "log": log, "usage": usage.as_dict()})
+        except Exception as e:  # noqa: BLE001
+            log.append({"step": "error", "detail": str(e), "trace": traceback.format_exc()[-800:]})
+            self.s.update("research_runs", run_id, {"status": "failed", "log": log, "error": str(e), "usage": usage.as_dict()})
+
+    def _run_targets(self, project_id: str, entity_ids: list[str] | None) -> list[dict]:
+        rows = self.s.all("SELECT * FROM entities WHERE project_id=? AND discovery_status NOT IN ('duplicate','out_of_scope') ORDER BY name",
+                          [project_id])
+        return [r for r in rows if not entity_ids or r["id"] in entity_ids]
+
+    @staticmethod
+    def _per_entity(log: list, entity: dict, step: str, fn) -> bool:
+        """One entity's failure never stops the run; each is retried once."""
+        for attempt in (1, 2):
             try:
-                res = discovery.run_discovery(self.s, p, prof, llm, search, usage, log)
-                self.rescore(p["id"])
-                status = "skipped" if res.get("skipped") else "done"
-                self.s.update("research_runs", run_id, {"status": status, "log": log, "usage": usage.as_dict()})
-                return
-            except Exception as e:  # noqa: BLE001 — recorded and retried
-                log.append({"step": "error", "attempt": attempt, "detail": f"{e}", "trace": traceback.format_exc()[-800:]})
-                self.s.update("research_runs", run_id, {"log": log, "error": str(e)})
-        self.s.update("research_runs", run_id, {"status": "failed", "log": log, "usage": usage.as_dict()})
+                res = fn() or {}
+                return not (res.get("skipped") or res.get("error") or res.get("blocked")
+                            or ("site" in res and res["site"] is None))
+            except Exception as e:  # noqa: BLE001
+                if attempt == 2:
+                    log.append({"step": step, "entity": entity["name"], "status": "failed", "detail": str(e)[:300]})
+        return False
 
     def run(self, run_id: str) -> dict:
         return self.s.get("research_runs", run_id)

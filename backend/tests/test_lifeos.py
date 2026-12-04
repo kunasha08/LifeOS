@@ -253,7 +253,12 @@ class DiscoveryRunTests(unittest.TestCase):
     def test_run_skips_without_providers(self):
         app = LifeOS()
         pid = bridal(app)["id"]
-        run = app.start_run(pid, background=False)
+        from lifeos.web import Fetcher
+
+        def offline(url, timeout):
+            raise ConnectionError("offline")
+        run = app.start_run(pid, background=False, providers={
+            "llm": LLM(), "search": Search(), "fetcher": Fetcher(transport=offline, min_interval=0, retries=0)})
         self.assertEqual(app.run(run["id"])["status"], "skipped")
 
     def test_run_with_providers_records_entities_and_cost(self):

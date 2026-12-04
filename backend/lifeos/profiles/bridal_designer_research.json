@@ -17,7 +17,13 @@
   "geographic_scope": {
     "kind": "named_place",
     "default_place": "Ambawatta One, Mehrauli, New Delhi",
-    "adjacent_places_note": "Qutab Garden is internally connected to Ambawatta One; stores there are recorded but flagged as adjacent."
+    "adjacent_places_note": "Qutab Garden is internally connected to Ambawatta One; stores there are recorded but flagged as adjacent.",
+    "center": {
+      "lat": 28.5267,
+      "lng": 77.1846
+    },
+    "radius_m": 180,
+    "adjacent_radius_m": 400
   },
   "discovery": {
     "queries": [
@@ -37,7 +43,33 @@
       "jewellery_only"
     ],
     "verification_rule": "Present if an official brand page or reporting dated within 24 months places the store at the location.",
-    "stale_after_months": 24
+    "stale_after_months": 24,
+    "places_queries": [
+      "designer clothing store",
+      "bridal wear",
+      "lehenga",
+      "couture",
+      "boutique",
+      "saree",
+      "fashion designer"
+    ],
+    "places_exclude_types": [
+      "shopping_mall",
+      "restaurant",
+      "cafe",
+      "bar",
+      "jewelry_store",
+      "furniture_store",
+      "home_goods_store",
+      "bakery",
+      "parking"
+    ],
+    "places_include_types": [
+      "clothing_store",
+      "store",
+      "point_of_interest"
+    ],
+    "places_default_kind": "designer_label"
   },
   "dimensions": [
     {
@@ -274,5 +306,223 @@
       "Can I see archive or past bridal pieces in {aesthetic} styles?",
       "What are the payment milestones and the cancellation policy?"
     ]
+  },
+  "enrichment": {
+    "price_field": "bridal_price_inr",
+    "item_terms": [
+      "bridal",
+      "bride",
+      "wedding lehenga"
+    ],
+    "category_terms": [
+      "lehenga",
+      "lehnga",
+      "ghagra"
+    ],
+    "exclude_terms": [
+      "blouse only",
+      "dupatta only",
+      "kids",
+      "girls",
+      "men's",
+      "sherwani",
+      "sample sale"
+    ],
+    "page_hints": [
+      "bridal",
+      "bride",
+      "lehenga",
+      "wedding",
+      "couture",
+      "trousseau"
+    ],
+    "currency": "INR",
+    "min_plausible": 15000,
+    "max_plausible": 5000000,
+    "max_pages": 6,
+    "review_criterion": "customer_experience",
+    "min_review_count": 10,
+    "review_themes": {
+      "delivery timelines": [
+        "late",
+        "delay",
+        "on time",
+        "deliver",
+        "timeline",
+        "deadline"
+      ],
+      "fit and alterations": [
+        "fit",
+        "alteration",
+        "fitting",
+        "measurement",
+        "tailor"
+      ],
+      "staff and service": [
+        "staff",
+        "rude",
+        "helpful",
+        "service",
+        "attitude",
+        "polite",
+        "patient",
+        "attentive"
+      ],
+      "workmanship": [
+        "quality",
+        "embroidery",
+        "craft",
+        "work",
+        "finish",
+        "detail",
+        "fabric"
+      ],
+      "pricing": [
+        "price",
+        "expensive",
+        "overpriced",
+        "value",
+        "worth",
+        "costly"
+      ],
+      "communication": [
+        "call",
+        "respond",
+        "reply",
+        "communication",
+        "whatsapp",
+        "follow up"
+      ]
+    },
+    "attribute_synonyms": {
+      "zardozi": [
+        "zardosi",
+        "zardozi work",
+        "dabka zardozi"
+      ],
+      "gota_patti": [
+        "gota",
+        "gota patti",
+        "gota work"
+      ],
+      "resham": [
+        "resham",
+        "thread work",
+        "threadwork"
+      ],
+      "marodi": [
+        "marodi"
+      ],
+      "kasab": [
+        "kasab"
+      ],
+      "dabka": [
+        "dabka"
+      ],
+      "aari": [
+        "aari"
+      ],
+      "sequin": [
+        "sequin",
+        "sequins",
+        "sequinned"
+      ],
+      "mirror": [
+        "mirror",
+        "mirror work"
+      ],
+      "woven_zari": [
+        "zari",
+        "zari weave",
+        "woven zari"
+      ],
+      "cutdana": [
+        "cutdana",
+        "cut dana"
+      ],
+      "raw_silk": [
+        "raw silk"
+      ],
+      "katan_silk": [
+        "katan"
+      ],
+      "banarasi_brocade": [
+        "banarasi",
+        "brocade",
+        "kinkhab"
+      ],
+      "velvet": [
+        "velvet"
+      ],
+      "organza": [
+        "organza"
+      ],
+      "tulle": [
+        "tulle"
+      ],
+      "net": [
+        "net"
+      ],
+      "georgette": [
+        "georgette"
+      ],
+      "tissue": [
+        "tissue"
+      ],
+      "chanderi": [
+        "chanderi"
+      ],
+      "mughal": [
+        "mughal",
+        "mughal motif"
+      ],
+      "rajputana": [
+        "rajputana",
+        "rajasthani",
+        "rajput"
+      ],
+      "banaras_weaving": [
+        "banarasi",
+        "banaras"
+      ],
+      "kashmiri": [
+        "kashmir",
+        "kashmiri"
+      ],
+      "vintage": [
+        "vintage",
+        "heirloom",
+        "antique"
+      ],
+      "old_world_royal": [
+        "royal",
+        "regal",
+        "maharani",
+        "royalty"
+      ],
+      "heritage_textile": [
+        "handloom",
+        "heritage",
+        "handwoven"
+      ],
+      "pastel": [
+        "pastel",
+        "powder",
+        "blush",
+        "mint",
+        "lilac"
+      ],
+      "maroon": [
+        "maroon",
+        "wine",
+        "oxblood"
+      ],
+      "jewel_tone": [
+        "emerald",
+        "sapphire",
+        "ruby",
+        "teal"
+      ]
+    }
   }
 }
