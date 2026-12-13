@@ -62,6 +62,7 @@ async function router() {
     if (!parts.length) return await viewHome();
     if (parts[0] === "project") return await viewProject(parts[1], parts[2] || "shortlist");
     if (parts[0] === "preferences") return await viewPreferences();
+    if (parts[0] === "wellness") return await viewWellness(parts[1] || "today");
     if (parts[0] === "history") return await viewHistory();
     app.innerHTML = `<p class="empty">Not found.</p>`;
   } catch (e) {
@@ -495,6 +496,116 @@ async function viewPreferences() {
     await api("/preferences", { method: "POST", body: { scope: f.scope.value, key: f.key.value.trim(), value: f.value.value.split(",").map((x) => x.trim()).filter(Boolean) } });
     toast("Added"); viewPreferences();
   });
+}
+
+// ---------- wellness ----------
+const WDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const WDAY_LABEL = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+const srcLink = (s) => (s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : "");
+
+async function viewWellness(day) {
+  const [o, plan, questions] = await Promise.all([api("/wellness"), api(`/wellness/day?day=${encodeURIComponent(day)}`), api("/wellness/questions")]);
+  const win = (ws) => (ws || []).map((w) => o.windows[w] || human(w)).join(", ");
+  const dayBtn = (d, label) => `<a class="btn small ${day === d ? "primary" : ""}" href="#/wellness/${d}">${label}</a>`;
+  const entry = (e) => {
+    if (e.type !== "dose") return `<div class="w-row w-${e.type}"><span class="w-time">${esc(e.time)}</span><span>${esc(e.label)}</span>${(e.tags || []).map((t) => `<span class="chip">${esc(human(t))}</span>`).join("")}</div>`;
+    return `<div class="w-row w-dose ${e.conflicts.length ? "w-clash" : ""}"><span class="w-time">${esc(e.time)}</span>
+      <div><b>● ${esc(e.label)}</b> ${e.dose ? `<small>${esc(e.dose)}</small>` : ""} ${e.kind === "medication" ? `<span class="chip accent">medication</span>` : ""}
+        <ul class="w-reasons">${e.reasons.map((r) => `<li>${esc(r.text)}${r.source ? ` <small class="muted" title="${esc(r.why)}">· ${srcLink(r.source)}</small>` : ""}</li>`).join("")}
+        ${e.conflicts.map((c) => `<li class="w-warn">⚠ ${esc(c.detail)}${c.rule_free_time ? ` Every rule would hold at ${esc(c.rule_free_time)}.` : ""} Ask your doctor. <small>· ${srcLink(c.source)}</small></li>`).join("")}</ul></div></div>`;
+  };
+  app.innerHTML = `
+    <h1>Wellness</h1>
+    <div class="notice">${esc(o.disclaimer)} Your data stays in the local database on this computer.</div>
+    <form id="wgoal" class="card" style="margin-top:16px">
+      <label>Add a goal in your own words</label>
+      <div class="row"><input name="text" style="flex:1" placeholder="e.g. start taking Ferric Glow every morning"><button class="btn primary">Draft</button></div>
+      <div id="wdrafts">${o.drafts.map(draftCard).join("")}</div>
+    </form>
+    <div class="grid w-grid" style="margin-top:16px">
+      <div class="card"><h2>Routine</h2>
+        <div class="row">${dayBtn("today", "Today")}${dayBtn("tomorrow", "Tomorrow")}${WDAYS.map((d) => dayBtn(d, WDAY_LABEL[d])).join("")}</div>
+        <p class="muted">${esc(WDAY_LABEL[plan.day])} ${esc(plan.date || "")}</p>
+        ${plan.timeline.map(entry).join("")}
+        ${plan.notes.map((n) => `<p class="muted"><small>${esc(n)}</small></p>`).join("")}
+      </div>
+      <div>
+        <div class="card"><h2>Questions for my doctor</h2>
+          ${questions.map((q) => `<div class="finding">${esc(q.question)}${q.days.length && q.days.length < 7 ? ` <small class="muted">(${q.days.map((d) => WDAY_LABEL[d]).join(", ")})</small>` : ""}${q.source ? `<div class="meta">${esc(q.why)} ${srcLink(q.source)}</div>` : ""}</div>`).join("") || `<p class="muted">Nothing to ask right now.</p>`}
+        </div>
+        <div class="card" style="margin-top:16px"><h2>What I take</h2>
+          ${o.items.map((i) => `<div class="pref-row"><div><b>${esc(i.name)}</b> ${i.dose ? esc(i.dose) : ""} <span class="chip ${i.active ? "good" : ""}">${i.active ? esc(i.kind) : "stopped"}</span>
+            <div><small>${esc(win(i.windows))}${i.fixed_time ? " · fixed " + esc(i.fixed_time) : ""}${i.days.length < 7 ? " · " + i.days.map((d) => WDAY_LABEL[WDAYS[d]]).join(", ") : ""}${i.end_date ? " · until " + esc(i.end_date) : ""}</small></div>
+            <small class="muted">contains: ${i.tags.length ? esc(i.tags.map(human).join(", ")) : "unknown"}${i.tags_basis === "name_match" ? " (guessed from the name)" : ""} · ${esc(i.provenance || "")}</small></div>
+            ${i.active ? `<div class="row"><button type="button" class="btn small" data-wedit="${i.id}">Edit</button><button type="button" class="btn small ghost" data-wstop="${i.id}">Stop</button></div>` : ""}</div>`).join("") || `<p class="muted">Nothing yet. Add a goal above.</p>`}
+        </div>
+        <form id="wdiet" class="card" style="margin-top:16px"><h2>Diet plan</h2>
+          ${o.diet ? `<p class="muted">Using <b>${esc(o.diet.label)}</b> (${esc(o.diet.source)}), loaded ${esc(o.diet.created_at.slice(0, 10))}.${o.diet.unparsed.length ? ` ${o.diet.unparsed.length} line(s) without a time were not used.` : ""}</p>` : `<p class="muted">No plan yet. Meal times are assumed until you add one.</p>`}
+          <textarea name="text" rows="6" style="width:100%" placeholder="Daily&#10;7:00 Warm water with lemon&#10;8:30 Breakfast: besan chilla, green tea&#10;Monday&#10;1:30 pm Lunch: dal, rice, curd"></textarea>
+          <div class="row"><span class="spacer"></span><button class="btn primary">Load plan</button></div>
+        </form>
+        <form id="wset" class="card grid cols-3" style="margin-top:16px">
+          <div><label>Wake up</label><input name="wake" value="${esc(o.settings.wake)}"></div>
+          <div><label>Sleep</label><input name="sleep" value="${esc(o.settings.sleep)}"></div>
+          <div class="row"><button class="btn">Save</button></div>
+        </form>
+      </div>
+    </div>`;
+  const reload = () => viewWellness(day);
+  $("#wgoal").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const t = ev.target.text.value.trim();
+    if (!t) return;
+    await api("/wellness/goals", { method: "POST", body: { text: t } });
+    reload();
+  });
+  app.querySelectorAll("[data-gsave]").forEach((b) => b.addEventListener("click", async () => {
+    const box = b.closest(".w-draft");
+    const val = (n) => box.querySelector(`[name=${n}]`).value.trim();
+    const list = (n) => val(n).split(",").map((x) => x.trim().toLowerCase().replace(/ +/g, "_")).filter(Boolean);
+    const edits = { name: val("name"), dose: val("dose") || null, windows: list("windows"), tags: list("tags"), fixed_time: val("fixed_time") || null };
+    try { await api(`/wellness/goals/${b.dataset.gsave}/confirm`, { method: "POST", body: { edits } }); toast("Saved, routine updated"); reload(); }
+    catch (e) { toast(e.message); }
+  }));
+  app.querySelectorAll("[data-gdrop]").forEach((b) => b.addEventListener("click", async () => { await api(`/wellness/goals/${b.dataset.gdrop}/dismiss`, { method: "POST", body: {} }); reload(); }));
+  app.querySelectorAll("[data-wstop]").forEach((b) => b.addEventListener("click", async () => {
+    await api(`/wellness/items/${b.dataset.wstop}`, { method: "PATCH", body: { active: false, end_date: new Date().toISOString().slice(0, 10) } });
+    toast("Stopped"); reload();
+  }));
+  app.querySelectorAll("[data-wedit]").forEach((b) => b.addEventListener("click", async () => {
+    const i = o.items.find((x) => x.id === b.dataset.wedit);
+    const v = prompt(`What does ${i.name} contain? Comma-separated, from: ${o.ingredient_tags.map(human).join(", ")}`, i.tags.map(human).join(", "));
+    if (v === null) return;
+    const tags = v.split(",").map((x) => x.trim().toLowerCase().replace(/ +/g, "_")).filter(Boolean);
+    try { await api(`/wellness/items/${i.id}`, { method: "PATCH", body: { tags } }); toast("Saved"); reload(); } catch (e) { toast(e.message); }
+  }));
+  $("#wdiet").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try { await api("/wellness/diet", { method: "POST", body: { text: ev.target.text.value } }); toast("Plan loaded, routine rebuilt"); reload(); }
+    catch (e) { toast(e.message); }
+  });
+  $("#wset").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try { await api("/wellness/settings", { method: "POST", body: { wake: ev.target.wake.value, sleep: ev.target.sleep.value } }); toast("Saved"); reload(); }
+    catch (e) { toast(e.message); }
+  });
+}
+
+function draftCard(g) {
+  const d = g.payload;
+  const verb = { start: "Start", stop: "Stop", change: "Change" }[d.action] || d.action;
+  return `<div class="w-draft card" style="margin-top:12px">
+    <div class="row"><span class="chip accent">${esc(verb)}</span><small class="muted">“${esc(g.text)}”</small></div>
+    <div class="grid cols-3" style="margin-top:8px">
+      <div><label>Name</label><input name="name" value="${esc(d.name)}"></div>
+      <div><label>Dose</label><input name="dose" value="${esc(d.dose || "")}"></div>
+      <div><label>When (windows)</label><input name="windows" value="${esc((d.windows || []).map(human).join(", "))}"></div>
+      <div><label>Contains</label><input name="tags" value="${esc((d.tags || []).map(human).join(", "))}"></div>
+      <div><label>Fixed time (if your doctor gave one)</label><input name="fixed_time" placeholder="e.g. 07:00"></div>
+    </div>
+    ${(d.assumptions || []).map((a) => `<p class="muted"><small>${esc(a)}</small></p>`).join("")}
+    <div class="row"><span class="spacer"></span><button type="button" class="btn small ghost" data-gdrop="${g.id}">Discard</button><button type="button" class="btn small primary" data-gsave="${g.id}">Save</button></div>
+  </div>`;
 }
 
 // ---------- history ----------

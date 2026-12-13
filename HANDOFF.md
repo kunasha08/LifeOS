@@ -314,7 +314,8 @@ These come from the seed data (31 Oct – 1 Nov 2026). Prices are the lowest con
 5. **Use past decisions in new projects.**
 6. **Real Noida venue project.** This is the main acceptance test, with real data.
 7. **Continue Knowledge & Memory:** past decisions as memory across projects; optionally a LifeOS MCP server so Claude can read your taste profile in any chat.
-8. **Later:** migrate to FastAPI + Next.js + Supabase when you want phone access or sharing.
+8. **Wellness:** phase 1 (routine and goals) is built. Load the nutritionist's plan and what you take (`wellness diet`, `wellness goal`), then phase 2: blood report PDFs, article library and advice checks.
+9. **Later:** migrate to FastAPI + Next.js + Supabase when you want phone access or sharing.
 
 Optional research gaps: WedMeGood and WeddingWire reviews (no official API), Reddit (needs its official API).
 

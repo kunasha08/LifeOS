@@ -70,6 +70,17 @@ Shortlist eligibility: in scope; presence `verified`, `likely` or `conflicting` 
 * **Forget:** `forget_taste(scope?)` deletes the pins and everything learned from them.
 * Tables: `taste_sources` (each import + stats), `taste_items` (pin metadata, scope, tags, basis, status).
 
+## 5b. Wellness (first piece: routine and goals)
+
+`backend/lifeos/wellness/` — medications, supplements, plain-language goals, the nutritionist's weekly diet plan and a timed daily routine. **Not medical advice**: LifeOS arranges what the user and their doctors said on a clock using cited general guidance, and lists every clash for the doctor.
+
+* **Privacy:** health data has its own tables (`wellness_settings`, `wellness_items`, `wellness_goals`, `diet_plans`), never `user_preferences`, so research can't read it. Real data lives only in the local database; `backend/data/` (for report PDFs later) is gitignored. Tests use synthetic data. Nothing in the package calls an AI model or the network. `POST /api/wellness/forget` (or `cli wellness forget`) deletes all of it.
+* **Goals:** `parse.parse_goal` turns "start taking Ferric Glow every morning" into a draft (action start/stop/change, name, dose, time windows, days, start/end dates, ingredient tags). Every assumption is listed. The user confirms or edits before anything is saved. Ingredient tags guessed from the name are marked `name_match` and appear on the doctor list as "check the label".
+* **Diet plan:** text with day headings (`Daily`, `Monday`, `Mon-Wed`) and one timed line per meal (`8:30 Breakfast: poha, chai`), or JSON. Daily lines apply to every day unless a day has its own meal at that time or its own breakfast/lunch/dinner. Foods get tags (dairy, tea_coffee, vitamin_c_rich, cruciferous, fat, …) by whole-word keywords. Lines without a time are kept as `unparsed` and shown.
+* **Rules are config:** `wellness/rules.json` holds time windows, ingredient and food keyword lists, and rules. Each rule has a type (`separate`, `empty_stomach`, `with_food`, `prefer_near`), its text, an evidence type and a source URL (loading fails without one). Where a source gives no number (iron vs calcium/dairy), the gap is labelled as LifeOS's working assumption.
+* **Routine builder** (`schedule.DayPlanner`): order of authority is fixed time (doctor/user) → requested window → rules. Doses are placed fixed first, then narrowest window, then most constrained. Within the window, the first 15-minute slot that breaks no rule wins, with a bonus for a nearby vitamin C source for iron. If no slot works, the dose stays at the closest fit in its window and the clash becomes a conflict with the time of day when every rule would hold. It is never silently moved. Each dose carries its reasons with sources.
+* **Questions for my doctor:** routine clashes (with days), interaction pairs from rules marked `doctor_check`, items with unknown contents, and name-based guesses.
+
 ## 6. Evidence model
 
 Every finding: entity, project, category (profile dimension), content (paraphrased), source, `evidence_type` (verified_fact | official_claim | customer_reported | third_party | ai_inference | unavailable), confidence, verification status. Promotional brand text is recorded as `official_claim`, never as independent evidence. Missing information is recorded as `unavailable` findings so gaps are visible.
@@ -100,6 +111,16 @@ Every finding: entity, project, category (profile dimension), content (paraphras
 | POST | `/api/taste/inspect` | `{path \| items, board_map?}` dry run: boards found and where each would go |
 | POST | `/api/taste/import` | `{path \| items, board_map?, include_secret?, use_vision?, limit?, retag?}` |
 | POST | `/api/taste/forget` | `{scope?}` delete imported pins and what was learned |
+| GET | `/api/wellness` | Settings, items, goal drafts, diet plan, windows, ingredient tags, disclaimer |
+| POST | `/api/wellness/settings` | `{wake, sleep}` |
+| POST | `/api/wellness/items` · PATCH `/api/wellness/items/{id}` | Add / edit or stop an item (`windows`, `days`, `tags`, `fixed_time`, `active`, …) |
+| POST | `/api/wellness/goals` | `{text}` → draft with assumptions |
+| POST | `/api/wellness/goals/{id}/confirm` · `/dismiss` | `{edits?}` → saves the item / discards |
+| POST | `/api/wellness/diet` | `{text, label?, source?}` load the weekly plan |
+| GET | `/api/wellness/day?day=today\|tomorrow\|mon\|YYYY-MM-DD` · `/api/wellness/week` | Timed routine with reasons and conflicts |
+| GET | `/api/wellness/questions` | Questions for my doctor |
+| GET | `/api/wellness/export` | Everything Wellness knows, for analysis |
+| POST | `/api/wellness/forget` | `{confirm: "forget"}` delete all wellness data |
 
 ## 8. Known limitations
 
@@ -112,4 +133,5 @@ Every finding: entity, project, category (profile dimension), content (paraphras
 * Sites that only render with JavaScript need the optional headless browser.
 * The UI uses browser `prompt()` for short inputs (reasons, ratings) — functional, not final.
 * Taste import was tested on synthetic exports only. The real Pinterest export format is undocumented; run `taste inspect` on the first real one and adjust `knowledge/pinterest.py` if pins are missed. Image similarity (embeddings) is not built yet; matching is by vocabulary tags.
+* Wellness timing rules cover iron, calcium, thyroid hormone and vitamin D only so far, and ingredient detection is by name keywords. Blood reports, the article library and advice checks (phase 2) are not built yet.
 * Single-user deployment; schema and service are multi-user ready (`user_id` everywhere) but there is no auth.
