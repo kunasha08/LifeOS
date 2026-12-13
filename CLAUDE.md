@@ -16,12 +16,12 @@ Principles from the original brief: one central personal-intelligence layer; reu
 ```bash
 cd backend
 python3 -m lifeos.server                 # app at http://127.0.0.1:8000
-python3 -m unittest discover -s tests    # 78 tests, all offline
+python3 -m unittest discover -s tests    # 79 tests, all offline
 python3 -m lifeos.cli doctor             # keys + internet check
 python3 -m lifeos.cli live-check         # read brand websites (no keys needed)
 python3 -m lifeos.cli research           # full run (needs GOOGLE_PLACES_API_KEY)
 python3 -m lifeos.cli taste inspect|import|show|forget EXPORT.zip   # Pinterest taste
-python3 -m lifeos.cli wellness goal|diet|day|items|questions|export|forget   # Wellness
+python3 -m lifeos.cli wellness goal|diet|day|load|settings|items|questions|export|forget   # Wellness
 ```
 
 The code uses only the Python standard library because the first build environment couldn't install packages. That constraint no longer applies on a normal machine. The planned migration is FastAPI (same routes as `server.py`) + Next.js + Supabase (`schema.sql` is written to be Postgres-compatible); only `store.py` and the HTTP/UI layers should need replacing.

@@ -40,7 +40,7 @@ def tags_for(text: str, vocab: dict[str, list[str]]) -> list[str]:
 
 
 def hhmm(minutes: int) -> str:
-    minutes = max(0, min(int(minutes), 24 * 60 - 1))
+    minutes = max(0, int(minutes)) % (24 * 60)  # times after midnight wrap (bedtime at 1 am)
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 

@@ -171,6 +171,35 @@ class Routine(unittest.TestCase):
         self.assertIsNone(self.w.diet(U))
 
 
+class LateNights(unittest.TestCase):
+    def test_bedtime_after_midnight_and_bulk_load(self):
+        app = LifeOS(load_seed=False)
+        w = app.wellness
+        r = w.load(U, {
+            "settings": {"wake": "08:00", "sleep": "01:00"},
+            "items": [
+                {"name": "Thyro Test", "kind": "medication", "tags": ["thyroid_hormone"], "fixed_time": "08:00"},
+                {"name": "Iron Test", "tags": ["iron"], "fixed_time": "20:00"},
+                {"name": "Bromelain Test", "tags": ["bromelain"], "windows": ["before_lunch", "before_dinner"]},
+                {"name": "Mag Test", "tags": ["magnesium"], "fixed_time": "00:30"},
+            ],
+            "diet": {"days": {"daily": [
+                {"time": "10:00", "kind": "breakfast", "foods": "omelette, toast"},
+                {"time": "13:30", "kind": "lunch", "foods": "dal, roti, sabzi"},
+                {"time": "20:00", "kind": "dinner", "foods": "chicken, rice"},
+                {"time": "22:00", "foods": "chamomile tea"}]}},
+        })
+        self.assertEqual(len(r["added"]), 4)
+        tl = w.day(U, "mon")["timeline"]
+        self.assertEqual((tl[0]["type"], tl[-1]["type"], tl[-1]["time"]), ("wake", "sleep", "01:00"))
+        self.assertEqual([e["time"] for e in tl if e["label"] == "Bromelain Test"], ["13:10", "19:40"])
+        mag = [e for e in tl if e["label"] == "Mag Test"][0]
+        self.assertLess(tl.index([e for e in tl if e["label"] == "chamomile tea"][0]), tl.index(mag))  # 00:30 is after 22:00
+        (iron,) = [e for e in tl if e["label"] == "Iron Test"]
+        self.assertFalse(iron["conflicts"])  # 12 h after thyroid, 2 h before the tea
+        self.assertEqual(w.load(U, {"items": [{"name": "Iron Test", "fixed_time": "20:30"}]})["updated"], ["Iron Test"])
+
+
 class Api(unittest.TestCase):
     def test_routes(self):
         app = LifeOS(load_seed=False)

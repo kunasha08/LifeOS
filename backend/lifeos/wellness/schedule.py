@@ -34,9 +34,16 @@ class DayPlanner:
         self.step = rules["defaults"].get("step_min", 15)
         self.wake = to_min(settings.get("wake") or rules["defaults"]["wake"])
         self.sleep = to_min(settings.get("sleep") or rules["defaults"]["sleep"])
-        self.meals = [dict(m, t=to_min(m["time"]), food=_is_food(m)) for m in meals]
+        if self.sleep <= self.wake:  # bedtime after midnight: the day runs past 24:00
+            self.sleep += 24 * 60
+        self.meals = sorted((dict(m, t=self._m(m["time"]), food=_is_food(m)) for m in meals), key=lambda m: m["t"])
         self.notes: list[str] = []
         self.anchors = self._anchors()
+
+    def _m(self, value: str) -> int:
+        """Clock time → minutes on this day's timeline; times before waking belong to the night."""
+        t = to_min(value)
+        return t + 24 * 60 if self.sleep > 24 * 60 and t < self.wake and t + 24 * 60 <= self.sleep else t
 
     def _anchors(self) -> dict:
         food = [m for m in self.meals if m["food"]]
@@ -119,7 +126,7 @@ class DayPlanner:
     # -- placement -------------------------------------------------------------
     def _candidates(self, item: dict, window: str) -> list[int]:
         if item.get("fixed_time"):
-            return [to_min(item["fixed_time"])]
+            return [self._m(item["fixed_time"])]
         w = self.rules["windows"].get(window) or self.rules["windows"]["any"]
         base = self.anchors[w["anchor"]]
         lo, hi = base + w["span"][0], base + w["span"][1]
@@ -169,21 +176,23 @@ class DayPlanner:
                     "fixed": bool(it.get("fixed_time")),
                     "rule_free_time": suggestion,
                 })
-        timeline = [{"time": hhmm(self.wake), "type": "wake", "label": "Wake up"}]
-        timeline += [{"time": m["time"], "type": "meal", "kind": m["kind"], "label": m["foods"], "tags": m["tags"]}
-                     for m in self.meals]
+        timeline = [{"time": hhmm(self.wake), "type": "wake", "label": "Wake up", "_t": self.wake}]
+        timeline += [{"time": m["time"], "type": "meal", "kind": m["kind"], "label": m["foods"], "tags": m["tags"],
+                      "_t": m["t"]} for m in self.meals]
         for d in placed:
             it = d["item"]
             timeline.append({
-                "time": hhmm(d["t"]), "type": "dose", "item_id": it.get("id"), "label": it["name"],
+                "time": hhmm(d["t"]), "_t": d["t"], "type": "dose", "item_id": it.get("id"), "label": it["name"],
                 "dose": it.get("dose"), "kind": it.get("kind"), "window": d["window"],
                 "fixed": bool(it.get("fixed_time")),
                 "reasons": self._reasons(it, d),
                 "conflicts": [c for c in conflicts if c["item_id"] == it.get("id") and c["time"] == hhmm(d["t"])],
             })
-        timeline.append({"time": hhmm(self.sleep), "type": "sleep", "label": "Sleep"})
+        timeline.append({"time": hhmm(self.sleep), "type": "sleep", "label": "Sleep", "_t": self.sleep})
         order = {"wake": 0, "meal": 1, "dose": 2, "sleep": 3}
-        timeline.sort(key=lambda e: (e["time"], order[e["type"]]))
+        timeline.sort(key=lambda e: (e["_t"], order[e["type"]]))
+        for e in timeline:
+            del e["_t"]
         return {"timeline": timeline, "conflicts": conflicts, "notes": self.notes}
 
     def _reasons(self, it: dict, d: dict) -> list[dict]:

@@ -13,6 +13,8 @@
   python3 -m lifeos.cli wellness goal "start taking Ferric Glow every morning"   draft, confirm, save
   python3 -m lifeos.cli wellness diet PLAN.txt      load the nutritionist's weekly plan
   python3 -m lifeos.cli wellness day [today|mon|2026-12-14]   the timed routine, with reasons
+  python3 -m lifeos.cli wellness load SETUP.json    settings + items + diet in one go (keep the file out of git)
+  python3 -m lifeos.cli wellness settings 08:00 01:00   wake and sleep times
   python3 -m lifeos.cli wellness items|questions|export|forget
 
 All commands use the same database as the app (default lifeos.db; change with --db).
@@ -231,6 +233,20 @@ def cmd_wellness(app, a):
                 print(f"  {e['time']}    {e['label']}")
         for n in r["notes"]:
             print(f"note: {n}")
+    elif a.action == "load":
+        import json
+        if not a.args:
+            sys.exit("wellness load needs the setup file")
+        with open(a.args[0], encoding="utf-8") as f:
+            r = w.load(uid, json.load(f))
+        print(f"Settings: {r['settings']}")
+        print(f"Added: {', '.join(r['added']) or '-'}\nUpdated: {', '.join(r['updated']) or '-'}")
+        if r["diet"]:
+            print(f"Diet plan: {r['diet']['label']}")
+            for n in r["diet"]["notes"]:
+                print(f"  note: {n}")
+    elif a.action == "settings":
+        print(w.set_settings(uid, *(a.args[:2] + [None, None])[:2]))
     elif a.action == "items":
         for i in w.items(uid):
             print(f"{'active ' if i['active'] else 'stopped'} {i['name']} {i.get('dose') or ''} · {', '.join(i['windows'])}"
@@ -270,7 +286,7 @@ def main(argv=None):
     ts.add_argument("--browser", action="store_true", help="FILE is a JSON list of pins captured in the browser")
     ts.add_argument("--scope")
     ws = sub.add_parser("wellness", help="medications, supplements, diet plan and the daily routine")
-    ws.add_argument("action", choices=["goal", "diet", "day", "items", "questions", "export", "forget"])
+    ws.add_argument("action", choices=["goal", "diet", "day", "load", "settings", "items", "questions", "export", "forget"])
     ws.add_argument("args", nargs="*")
     ws.add_argument("--yes", action="store_true", help="don't ask before saving or deleting")
     a = ap.parse_args(argv)

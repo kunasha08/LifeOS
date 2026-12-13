@@ -274,6 +274,31 @@ class Wellness:
                     "rule_id": None, "why": "", "source": None, "days": []}
         return [{k: v for k, v in q.items() if k != "pair"} for q in qs.values()]
 
+    def load(self, user_id: str, data: dict) -> dict:
+        """Bulk setup from one JSON document: {settings?, items?, diet?}.
+
+        Items are matched by name: an active item with the same name is updated,
+        otherwise a new one is added. `diet` is plan text, or {"days": {...}} JSON.
+        Meant for a file kept on the user's machine (e.g. backend/data/, gitignored).
+        """
+        out = {"settings": None, "added": [], "updated": [], "diet": None}
+        if data.get("settings"):
+            out["settings"] = self.set_settings(user_id, data["settings"].get("wake"), data["settings"].get("sleep"))
+        for it in data.get("items") or []:
+            existing = self.find_item(user_id, it["name"])
+            if existing:
+                self.update_item(existing["id"], it)
+                out["updated"].append(it["name"])
+            else:
+                self.add_item(user_id, it, provenance=it.get("provenance") or "loaded from file")
+                out["added"].append(it["name"])
+        if data.get("diet"):
+            d = data["diet"]
+            text = d if isinstance(d, str) else json.dumps(d)
+            p = self.import_diet(user_id, text, label=data.get("diet_label"), source=data.get("diet_source", "nutritionist"))
+            out["diet"] = {"label": p["label"], "notes": p["payload"]["notes"]}
+        return out
+
     # -- overview, export, forget -------------------------------------------------
     def overview(self, user_id: str) -> dict:
         plan = self.diet(user_id)
