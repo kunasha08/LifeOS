@@ -16,7 +16,7 @@ Principles from the original brief: one central personal-intelligence layer; reu
 ```bash
 cd backend
 python3 -m lifeos.server                 # app at http://127.0.0.1:8000
-python3 -m unittest discover -s tests    # 79 tests, all offline
+python3 -m unittest discover -s tests    # 80 tests, all offline
 python3 -m lifeos.cli doctor             # keys + internet check
 python3 -m lifeos.cli live-check         # read brand websites (no keys needed)
 python3 -m lifeos.cli research           # full run (needs GOOGLE_PLACES_API_KEY)

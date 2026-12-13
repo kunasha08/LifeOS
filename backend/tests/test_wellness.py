@@ -82,6 +82,13 @@ class DietParsing(unittest.TestCase):
         p = parse_diet('{"days": {"friday": [{"time": "20:00", "kind": "dinner", "foods": "khichdi"}]}}', self.rules)
         self.assertEqual(p["days"]["fri"][0]["kind"], "dinner")
 
+    def test_unlabelled_daily_lines_are_kept_next_to_a_days_own_meals(self):
+        p = parse_diet('{"days": {"daily": [{"time": "08:30", "foods": "herbal tea"}, {"time": "12:30", "kind": "mid_morning", '
+                       '"foods": "fruit"}], "monday": [{"time": "10:00", "kind": "breakfast", "foods": "paratha"}, '
+                       '{"time": "13:30", "kind": "lunch", "foods": "dal"}]}}', self.rules)
+        self.assertEqual([m["time"] for m in p["days"]["mon"]], ["08:30", "10:00", "12:30", "13:30"])
+        self.assertEqual(p["days"]["mon"][2]["kind"], "mid_morning")
+
     def test_whole_words_only(self):
         self.assertEqual(tags_for("eggplant bharta", self.rules["food_tags"]), [])
         self.assertIn("tea_coffee", tags_for("Masala Chai", self.rules["food_tags"]))

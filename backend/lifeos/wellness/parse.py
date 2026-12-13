@@ -192,9 +192,10 @@ def _day_range(a: str, b: str | None) -> list[int]:
 
 def _meal(time_txt: str, body: str, rules: dict) -> dict:
     kind, foods = None, body.strip()
-    m = re.match(r"^([A-Za-z \-]{3,20})\s*:\s*(.+)$", foods) or re.match(r"^([A-Za-z \-]{3,20}?)\s+[\-–]\s+(.+)$", foods)
-    if m and m.group(1).strip().lower() in MEAL_KINDS:
-        kind, foods = MEAL_KINDS[m.group(1).strip().lower()], m.group(2).strip()
+    m = re.match(r"^([A-Za-z_ \-]{3,20})\s*:\s*(.+)$", foods) or re.match(r"^([A-Za-z_ \-]{3,20}?)\s+[\-–]\s+(.+)$", foods)
+    label = m.group(1).strip().lower().replace("_", " ") if m else ""
+    if m and label in MEAL_KINDS:
+        kind, foods = MEAL_KINDS[label], m.group(2).strip()
     elif foods.strip().lower() in MEAL_KINDS:
         kind = MEAL_KINDS[foods.strip().lower()]
     t = to_min(time_txt)
@@ -261,7 +262,9 @@ def parse_diet(text: str, rules: dict) -> dict:
     for d in DAYS:
         own_times = {m["time"] for m in days[d]}
         own_kinds = {m["kind"] for m in days[d] if m["kind"] in ("breakfast", "lunch", "dinner")}
-        days[d] = sorted(days[d] + [dict(m) for m in daily if m["time"] not in own_times and m["kind"] not in own_kinds],
+        # a daily line only gives way to the day's own meal of the same *labelled* kind
+        days[d] = sorted(days[d] + [dict(m) for m in daily if m["time"] not in own_times
+                                    and not (m["kind_basis"] == "label" and m["kind"] in own_kinds)],
                          key=lambda m: m["time"])
     if unparsed:
         notes.append(f"{len(unparsed)} line(s) had no time and were not used.")

@@ -49,9 +49,10 @@ class DayPlanner:
         food = [m for m in self.meals if m["food"]]
 
         def pick(kind, default, lo, hi):
-            for m in food:
-                if m["kind"] == kind:
-                    return m["t"]
+            for basis in ("label", "time"):  # a meal the plan calls breakfast beats one guessed from its time
+                for m in food:
+                    if m["kind"] == kind and m.get("kind_basis", "label") == basis:
+                        return m["t"]
             for m in food:
                 if lo <= m["t"] < hi:
                     return m["t"]
