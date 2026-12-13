@@ -14,6 +14,7 @@ from .providers import Usage, get_llm, get_search
 from .knowledge import pinterest, taste
 from .research import discovery, outputs, requirements, scoring
 from .store import Store, now
+from .wellness import Wellness
 
 DEFAULT_USER = "u_default"
 
@@ -22,6 +23,7 @@ class LifeOS:
     def __init__(self, db_path: str = ":memory:", *, load_seed: bool = True):
         self.s = Store(db_path)
         self.prefs = Preferences(self.s)
+        self.wellness = Wellness(self.s)  # health data: own tables, never read by research
         self._threads: dict[str, threading.Thread] = {}
         self.ensure_user(DEFAULT_USER, "Me")
         for p in profile_mod.load_builtin().values():

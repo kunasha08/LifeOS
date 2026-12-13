@@ -10,6 +10,12 @@
                                                    learn your taste from your saved pins
   python3 -m lifeos.cli taste show [--scope fashion.bridal]
   python3 -m lifeos.cli taste forget [--scope ...]  delete imported pins and what was learned from them
+  python3 -m lifeos.cli wellness goal "start taking Ferric Glow every morning"   draft, confirm, save
+  python3 -m lifeos.cli wellness diet PLAN.txt      load the nutritionist's weekly plan
+  python3 -m lifeos.cli wellness day [today|mon|2026-12-14]   the timed routine, with reasons
+  python3 -m lifeos.cli wellness load SETUP.json    settings + items + diet in one go (keep the file out of git)
+  python3 -m lifeos.cli wellness settings 08:00 01:00   wake and sleep times
+  python3 -m lifeos.cli wellness items|questions|export|forget
 
 All commands use the same database as the app (default lifeos.db; change with --db).
 """
@@ -184,6 +190,78 @@ def cmd_taste(app, a):
         print(app.forget_taste(a.scope))
 
 
+def cmd_wellness(app, a):
+    w, uid = app.wellness, "u_default"
+    print("Not medical advice. Check timings and interactions with your doctor.\n")
+    if a.action == "goal":
+        g = w.draft_goal(uid, " ".join(a.args))
+        d = g["payload"]
+        print(f"{d['action'].upper()}: {d['name']}" + (f" {d['dose']}" if d.get("dose") else ""))
+        print(f"  when: {', '.join(w.rules['windows'][x]['label'] for x in d['windows']) or '-'}"
+              f" · days: {', '.join(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i] for i in d['days'])}"
+              f" · from {d['start_date']}" + (f" to {d['end_date']}" if d.get("end_date") else ""))
+        for x in d["assumptions"]:
+            print(f"  note: {x}")
+        if a.yes or input("Save this? [y/N] ").strip().lower() == "y":
+            r = w.confirm_goal(g["id"])
+            print(f"Saved: {r['item']['name']}")
+        else:
+            w.dismiss_goal(g["id"])
+            print("Not saved.")
+    elif a.action == "diet":
+        if not a.args:
+            sys.exit("wellness diet needs the plan file")
+        with open(a.args[0], encoding="utf-8") as f:
+            p = w.import_diet(uid, f.read(), label=os.path.basename(a.args[0]))
+        for d, meals in p["payload"]["days"].items():
+            print(f"{d}: " + "; ".join(f"{m['time']} {m['foods']}" for m in meals))
+        for n in p["payload"]["notes"]:
+            print(f"note: {n}")
+        for line in p["payload"]["unparsed"]:
+            print(f"  not used: {line}")
+    elif a.action == "day":
+        r = w.day(uid, a.args[0] if a.args else "today")
+        print(f"{r['day'].capitalize()} {r['date'] or ''}")
+        for e in r["timeline"]:
+            if e["type"] == "dose":
+                print(f"  {e['time']}  ● {e['label']}" + (f" {e['dose']}" if e.get("dose") else ""))
+                for x in e["reasons"]:
+                    print(f"           {x['text']}")
+                for c in e["conflicts"]:
+                    print(f"           ! {c['detail']} Ask your doctor.")
+            else:
+                print(f"  {e['time']}    {e['label']}")
+        for n in r["notes"]:
+            print(f"note: {n}")
+    elif a.action == "load":
+        import json
+        if not a.args:
+            sys.exit("wellness load needs the setup file")
+        with open(a.args[0], encoding="utf-8") as f:
+            r = w.load(uid, json.load(f))
+        print(f"Settings: {r['settings']}")
+        print(f"Added: {', '.join(r['added']) or '-'}\nUpdated: {', '.join(r['updated']) or '-'}")
+        if r["diet"]:
+            print(f"Diet plan: {r['diet']['label']}")
+            for n in r["diet"]["notes"]:
+                print(f"  note: {n}")
+    elif a.action == "settings":
+        print(w.set_settings(uid, *(a.args[:2] + [None, None])[:2]))
+    elif a.action == "items":
+        for i in w.items(uid):
+            print(f"{'active ' if i['active'] else 'stopped'} {i['name']} {i.get('dose') or ''} · {', '.join(i['windows'])}"
+                  f" · contains: {', '.join(i['tags']) or 'unknown'} ({i['tags_basis']})")
+    elif a.action == "questions":
+        for q in w.doctor_questions(uid):
+            print(f"- {q['question']}" + (f"\n    ({q['source']['title']})" if q.get("source") else ""))
+    elif a.action == "export":
+        import json
+        print(json.dumps(w.export(uid), indent=2, ensure_ascii=False, default=str))
+    elif a.action == "forget":
+        if a.yes or input("Delete ALL wellness data? Type 'forget': ").strip() == "forget":
+            print(w.forget(uid))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="lifeos", description="LifeOS command line")
     ap.add_argument("--db", default="lifeos.db")
@@ -207,12 +285,16 @@ def main(argv=None):
     ts.add_argument("--retag", action="store_true", help="re-tag pins that were already tagged")
     ts.add_argument("--browser", action="store_true", help="FILE is a JSON list of pins captured in the browser")
     ts.add_argument("--scope")
+    ws = sub.add_parser("wellness", help="medications, supplements, diet plan and the daily routine")
+    ws.add_argument("action", choices=["goal", "diet", "day", "load", "settings", "items", "questions", "export", "forget"])
+    ws.add_argument("args", nargs="*")
+    ws.add_argument("--yes", action="store_true", help="don't ask before saving or deleting")
     a = ap.parse_args(argv)
     if a.cmd == "taste" and a.action in ("inspect", "import") and not a.file:
         sys.exit("taste inspect/import needs the export file")
     app = LifeOS(a.db)
     {"doctor": cmd_doctor, "live-check": cmd_live_check, "research": cmd_research, "projects": cmd_projects,
-     "taste": cmd_taste}[a.cmd](app, a)
+     "taste": cmd_taste, "wellness": cmd_wellness}[a.cmd](app, a)
 
 
 if __name__ == "__main__":

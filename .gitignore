@@ -4,3 +4,7 @@ __pycache__/
 *.db-journal
 .DS_Store
 .env
+
+# Local personal data (health reports, exports). Never commit.
+backend/data/
+data/

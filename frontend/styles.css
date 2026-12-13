@@ -150,3 +150,16 @@ ol.visit { padding-left: 20px; } ol.visit li { margin: 6px 0; }
 .taste-value { border: 1px solid var(--line, #e5e0d8); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .taste-thumbs { display: flex; gap: 6px; }
 .taste-thumbs img { width: 56px; height: 72px; object-fit: cover; border-radius: 6px; background: #eee; }
+
+/* wellness */
+.w-row { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.w-time { font-variant-numeric: tabular-nums; color: var(--ink-3); min-width: 48px; }
+.w-wake, .w-sleep { color: var(--ink-3); }
+.w-dose b { color: var(--accent); }
+.w-reasons { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+.w-warn { color: var(--warn); }
+.w-clash { background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.w-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+@media (max-width: 860px) { .w-grid { grid-template-columns: 1fr; } }
+.w-dose { flex-wrap: nowrap; }
+.w-dose > div { flex: 1; min-width: 0; }

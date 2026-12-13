@@ -16,11 +16,12 @@ Principles from the original brief: one central personal-intelligence layer; reu
 ```bash
 cd backend
 python3 -m lifeos.server                 # app at http://127.0.0.1:8000
-python3 -m unittest discover -s tests    # 60 tests, all offline
+python3 -m unittest discover -s tests    # 80 tests, all offline
 python3 -m lifeos.cli doctor             # keys + internet check
 python3 -m lifeos.cli live-check         # read brand websites (no keys needed)
 python3 -m lifeos.cli research           # full run (needs GOOGLE_PLACES_API_KEY)
 python3 -m lifeos.cli taste inspect|import|show|forget EXPORT.zip   # Pinterest taste
+python3 -m lifeos.cli wellness goal|diet|day|load|settings|items|questions|export|forget   # Wellness
 ```
 
 The code uses only the Python standard library because the first build environment couldn't install packages. That constraint no longer applies on a normal machine. The planned migration is FastAPI (same routes as `server.py`) + Next.js + Supabase (`schema.sql` is written to be Postgres-compatible); only `store.py` and the HTTP/UI layers should need replacing.
@@ -32,6 +33,7 @@ The code uses only the Python standard library because the first build environme
 - `backend/lifeos/research/` — `requirements` (NL → requirements), `discovery` (search + ledger), `presence` (Google Places verify/discover/reviews), `enrich` (official-site prices + tags), `scoring`, `outputs`
 - `backend/lifeos/web/` — polite fetcher (robots.txt, rate limit, retries, cache, optional Playwright) + extractors (HTML, schema.org, Shopify, price text)
 - `backend/lifeos/knowledge/` — Knowledge & Memory: `pinterest` (tolerant export/browser-pin parser), `taste` (board→domain routing, vision/text tagging, prevalence thresholds → `pinterest` signals → inferred prefs)
+- `backend/lifeos/wellness/` — Wellness: `parse` (goals and diet plan from plain text), `schedule` (timed routine around meals), `rules.json` (cited timing rules, windows, keyword lists), `Wellness` service (items, goals, diet, routine, doctor questions, export, forget)
 - `backend/lifeos/preferences.py` — explicit / inferred / temporary / constraint / historical preferences; inferences need ≥3 signals at ≥75% agreement, never overwrite explicit rows, and stay gone once dismissed
 - `backend/lifeos/seed/ambawatta.py` — manually researched Ambawatta One data (36 stores, 95 sources); `REVISIONS` holds later research passes
 - `backend/lifeos/cli.py` — doctor / live-check / research / projects / taste
@@ -46,6 +48,7 @@ The code uses only the Python standard library because the first build environme
 - Scores are ranges; unknown criteria are neutral (3.0) for ranking, and review/source volume never adds points.
 - Presence: Google Places API only (no Maps scraping); at ≤ radius_m, adjacent ≤ adjacent_radius_m from the profile centre.
 - Ratings set by the user are never overwritten by research.
+- Wellness is not medical advice: never suggest starting, stopping or changing a dose; clashes go on the doctor list, never silently resolved; a doctor's fixed time is never moved; every rule needs a source; health data stays in its own local tables and never in git (synthetic test data only).
 - Saved-image taste is only ever *inferred*; values outside the profile vocabulary are dropped; secret boards need an explicit opt-in; `forget_taste` must remove everything learned.
 
 ## Status (13 Dec 2026)
@@ -63,5 +66,7 @@ Open items in Sub-C:
 - Past decisions don't yet influence new projects.
 - Real Noida venue research run.
 - WedMeGood/WeddingWire reviews (no API), Reddit (needs official API).
+
+Wellness (13 Dec): phase 1 built — medications/supplements, plain-language goals, nutritionist diet plan, timed routine with reasons, questions for my doctor. Next: load the user's real diet plan and items; phase 2 = blood report PDFs → health context, article library with cross-checked claims, advice checks on the diet (design: https://claude.ai/artifact/4hVYv8oHrQ5WnHeZTtP5FD).
 
 Capability area in progress: Knowledge & Memory (taste memory done; next ideas: past decisions as memory, a LifeOS MCP server exposing the profile).

@@ -169,6 +169,61 @@ class API:
     def taste_forget(self, q, b):
         return self.app.forget_taste(b.get("scope"))
 
+    # wellness (health data stays in the local database)
+    @route("GET", r"/api/wellness")
+    def wellness_overview(self, q, b):
+        return self.app.wellness.overview(DEFAULT_USER)
+
+    @route("POST", r"/api/wellness/settings")
+    def wellness_settings(self, q, b):
+        return self.app.wellness.set_settings(DEFAULT_USER, b.get("wake"), b.get("sleep"))
+
+    @route("POST", r"/api/wellness/items")
+    def wellness_add_item(self, q, b):
+        return self.app.wellness.add_item(DEFAULT_USER, b)
+
+    @route("PATCH", r"/api/wellness/items/(?P<iid>[\w-]+)")
+    def wellness_update_item(self, q, b, iid):
+        return self.app.wellness.update_item(iid, b)
+
+    @route("POST", r"/api/wellness/goals")
+    def wellness_draft_goal(self, q, b):
+        return self.app.wellness.draft_goal(DEFAULT_USER, b["text"])
+
+    @route("POST", r"/api/wellness/goals/(?P<gid>[\w-]+)/confirm")
+    def wellness_confirm_goal(self, q, b, gid):
+        return self.app.wellness.confirm_goal(gid, b.get("edits"))
+
+    @route("POST", r"/api/wellness/goals/(?P<gid>[\w-]+)/dismiss")
+    def wellness_dismiss_goal(self, q, b, gid):
+        return self.app.wellness.dismiss_goal(gid)
+
+    @route("POST", r"/api/wellness/diet")
+    def wellness_diet(self, q, b):
+        return self.app.wellness.import_diet(DEFAULT_USER, b["text"], b.get("label"), b.get("source", "nutritionist"))
+
+    @route("GET", r"/api/wellness/day")
+    def wellness_day(self, q, b):
+        return self.app.wellness.day(DEFAULT_USER, (q.get("day") or ["today"])[0])
+
+    @route("GET", r"/api/wellness/week")
+    def wellness_week(self, q, b):
+        return self.app.wellness.week(DEFAULT_USER)
+
+    @route("GET", r"/api/wellness/questions")
+    def wellness_questions(self, q, b):
+        return self.app.wellness.doctor_questions(DEFAULT_USER)
+
+    @route("GET", r"/api/wellness/export")
+    def wellness_export(self, q, b):
+        return self.app.wellness.export(DEFAULT_USER)
+
+    @route("POST", r"/api/wellness/forget")
+    def wellness_forget(self, q, b):
+        if b.get("confirm") != "forget":
+            raise ValueError('send {"confirm": "forget"} to delete all wellness data')
+        return self.app.wellness.forget(DEFAULT_USER)
+
     @route("GET", r"/api/history")
     def history(self, q, b):
         return self.app.history()

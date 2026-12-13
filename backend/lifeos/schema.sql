@@ -288,3 +288,51 @@ CREATE TABLE IF NOT EXISTS taste_items (
   UNIQUE (user_id, external_id)
 );
 CREATE INDEX IF NOT EXISTS ix_taste_scope ON taste_items(user_id, scope);
+
+-- Wellness (health data: sensitive, local only) ------------------------------
+-- Separate from user_preferences so research can never read it. Real rows
+-- live only in the local database; tests use synthetic data.
+CREATE TABLE IF NOT EXISTS wellness_settings (
+  id TEXT PRIMARY KEY,              -- = user_id
+  user_id TEXT NOT NULL REFERENCES users(id),
+  config TEXT NOT NULL DEFAULT '{}', -- JSON: wake, sleep
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wellness_items (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'supplement', -- medication | supplement
+  dose TEXT,
+  attributes TEXT NOT NULL DEFAULT '{}',   -- JSON: windows, days, tags, tags_basis, fixed_time, instructions
+  instruction_source TEXT NOT NULL DEFAULT 'user', -- doctor | label | nutritionist | user
+  prescribed_by TEXT,
+  start_date TEXT,
+  end_date TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  provenance TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_wellness_items_user ON wellness_items(user_id, active);
+CREATE TABLE IF NOT EXISTS wellness_goals (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  text TEXT NOT NULL,
+  payload TEXT NOT NULL DEFAULT '{}', -- JSON draft parsed from the text
+  status TEXT NOT NULL DEFAULT 'draft', -- draft | applied | dismissed
+  item_id TEXT REFERENCES wellness_items(id),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS diet_plans (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  label TEXT,
+  source TEXT NOT NULL DEFAULT 'nutritionist', -- nutritionist | user
+  payload TEXT NOT NULL DEFAULT '{}', -- JSON {days: {mon: [meal]}, unparsed, notes}
+  raw_text TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);

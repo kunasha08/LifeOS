@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "disclaimer": "Not medical advice. LifeOS arranges what you and your doctors told it on a clock, using general published guidance. Check every timing and every listed interaction with your doctor or pharmacist. LifeOS never suggests starting, stopping or changing a dose.",
+  "defaults": {
+    "wake": "07:00",
+    "sleep": "23:00",
+    "step_min": 15
+  },
+  "windows": {
+    "on_waking": {
+      "label": "on waking",
+      "anchor": "wake",
+      "span": [
+        0,
+        30
+      ]
+    },
+    "before_breakfast": {
+      "label": "before breakfast",
+      "anchor": "breakfast",
+      "span": [
+        -60,
+        -30
+      ],
+      "prefer": "end"
+    },
+    "with_breakfast": {
+      "label": "with breakfast",
+      "anchor": "breakfast",
+      "span": [
+        0,
+        15
+      ]
+    },
+    "after_breakfast": {
+      "label": "after breakfast",
+      "anchor": "breakfast",
+      "span": [
+        15,
+        60
+      ]
+    },
+    "morning": {
+      "label": "in the morning",
+      "anchor": "wake",
+      "span": [
+        0,
+        270
+      ]
+    },
+    "with_lunch": {
+      "label": "with lunch",
+      "anchor": "lunch",
+      "span": [
+        0,
+        15
+      ]
+    },
+    "after_lunch": {
+      "label": "after lunch",
+      "anchor": "lunch",
+      "span": [
+        15,
+        60
+      ]
+    },
+    "afternoon": {
+      "label": "in the afternoon",
+      "anchor": "lunch",
+      "span": [
+        60,
+        240
+      ]
+    },
+    "with_dinner": {
+      "label": "with dinner",
+      "anchor": "dinner",
+      "span": [
+        0,
+        15
+      ]
+    },
+    "after_dinner": {
+      "label": "after dinner",
+      "anchor": "dinner",
+      "span": [
+        15,
+        60
+      ]
+    },
+    "evening": {
+      "label": "in the evening",
+      "anchor": "dinner",
+      "span": [
+        -180,
+        60
+      ]
+    },
+    "bedtime": {
+      "label": "at bedtime",
+      "anchor": "sleep",
+      "span": [
+        -60,
+        -15
+      ],
+      "prefer": "end"
+    },
+    "any": {
+      "label": "any time",
+      "anchor": "wake",
+      "span": [
+        0,
+        900
+      ]
+    },
+    "before_lunch": {
+      "label": "20 min before lunch",
+      "anchor": "lunch",
+      "span": [
+        -20,
+        -20
+      ]
+    },
+    "before_dinner": {
+      "label": "20 min before dinner",
+      "anchor": "dinner",
+      "span": [
+        -20,
+        -20
+      ]
+    }
+  },
+  "window_phrases": {
+    "on waking": "on_waking",
+    "after waking": "on_waking",
+    "first thing": "on_waking",
+    "as soon as i wake": "on_waking",
+    "empty stomach": "before_breakfast",
+    "before breakfast": "before_breakfast",
+    "with breakfast": "with_breakfast",
+    "after breakfast": "after_breakfast",
+    "every morning": "morning",
+    "in the morning": "morning",
+    "mornings": "morning",
+    "morning": "morning",
+    "with lunch": "with_lunch",
+    "after lunch": "after_lunch",
+    "afternoon": "afternoon",
+    "with dinner": "with_dinner",
+    "after dinner": "after_dinner",
+    "every evening": "evening",
+    "in the evening": "evening",
+    "evening": "evening",
+    "every night": "bedtime",
+    "at night": "bedtime",
+    "before bed": "bedtime",
+    "bedtime": "bedtime",
+    "before sleeping": "bedtime",
+    "before lunch": "before_lunch",
+    "before dinner": "before_dinner"
+  },
+  "item_tags": {
+    "iron": [
+      "iron",
+      "ferrous",
+      "ferric",
+      "ferro",
+      "haem iron",
+      "heme iron"
+    ],
+    "calcium": [
+      "calcium",
+      "shelcal",
+      "calcimax"
+    ],
+    "vitamin_d": [
+      "vitamin d",
+      "vit d",
+      "d3",
+      "cholecalciferol",
+      "calcirol",
+      "uprise"
+    ],
+    "thyroid_hormone": [
+      "levothyroxine",
+      "thyroxine",
+      "thyronorm",
+      "eltroxin",
+      "thyrox",
+      "synthroid"
+    ],
+    "vitamin_c": [
+      "vitamin c",
+      "vit c",
+      "ascorbic",
+      "limcee"
+    ],
+    "b12": [
+      "b12",
+      "methylcobalamin",
+      "cyanocobalamin"
+    ],
+    "magnesium": [
+      "magnesium"
+    ],
+    "zinc": [
+      "zinc"
+    ],
+    "omega_3": [
+      "omega 3",
+      "omega-3",
+      "fish oil"
+    ],
+    "biotin": [
+      "biotin"
+    ],
+    "probiotic": [
+      "probiotic"
+    ],
+    "collagen": [
+      "collagen"
+    ],
+    "bromelain": [
+      "bromelain"
+    ],
+    "folic_acid": [
+      "folic acid",
+      "folate"
+    ]
+  },
+  "food_tags": {
+    "dairy": [
+      "milk",
+      "curd",
+      "dahi",
+      "yogurt",
+      "yoghurt",
+      "paneer",
+      "cheese",
+      "lassi",
+      "raita",
+      "buttermilk",
+      "chaas",
+      "kheer",
+      "smoothie",
+      "cream",
+      "malai",
+      "butter chicken",
+      "makhani"
+    ],
+    "calcium_rich": [
+      "milk",
+      "curd",
+      "dahi",
+      "yogurt",
+      "paneer",
+      "cheese",
+      "ragi",
+      "tofu",
+      "sesame",
+      "til",
+      "cream",
+      "malai",
+      "butter chicken"
+    ],
+    "tea_coffee": [
+      "tea",
+      "chai",
+      "coffee",
+      "green tea",
+      "matcha",
+      "espresso",
+      "latte",
+      "cappuccino"
+    ],
+    "vitamin_c_rich": [
+      "lemon",
+      "orange",
+      "amla",
+      "guava",
+      "kiwi",
+      "strawberry",
+      "tomato",
+      "capsicum",
+      "bell pepper",
+      "mosambi",
+      "citrus"
+    ],
+    "cruciferous": [
+      "cabbage",
+      "cauliflower",
+      "gobhi",
+      "gobi",
+      "broccoli",
+      "kale",
+      "brussels",
+      "bok choy",
+      "radish",
+      "mooli",
+      "turnip",
+      "shalgam",
+      "mustard greens",
+      "sarson"
+    ],
+    "fat": [
+      "ghee",
+      "butter",
+      "nuts",
+      "almond",
+      "walnut",
+      "egg",
+      "eggs",
+      "avocado",
+      "paneer",
+      "cheese",
+      "seeds",
+      "peanut",
+      "oil",
+      "coconut"
+    ],
+    "high_fibre": [
+      "oats",
+      "daliya",
+      "dalia",
+      "bran",
+      "millet",
+      "quinoa",
+      "chia",
+      "flax",
+      "psyllium",
+      "isabgol",
+      "salad",
+      "sprouts",
+      "rajma",
+      "chana",
+      "dal"
+    ]
+  },
+  "rules": [
+    {
+      "id": "thyroid_empty_stomach",
+      "item_tag": "thyroid_hormone",
+      "type": "empty_stomach",
+      "no_food_after_min": 30,
+      "text": "Thyroid hormone is taken on an empty stomach, at least 30 to 60 minutes before breakfast.",
+      "evidence_type": "official_claim",
+      "source": {
+        "title": "Synthroid (levothyroxine) prescribing information, PDR drug summary",
+        "url": "https://www.pdr.net/drug-summary/Synthroid-levothyroxine-sodium-26"
+      }
+    },
+    {
+      "id": "thyroid_iron_calcium_gap",
+      "item_tag": "thyroid_hormone",
+      "type": "separate",
+      "from_item_tags": [
+        "iron",
+        "calcium"
+      ],
+      "min_gap_min": 240,
+      "text": "Thyroid hormone should be taken at least 4 hours before or after iron or calcium supplements.",
+      "evidence_type": "official_claim",
+      "source": {
+        "title": "Synthroid (levothyroxine) prescribing information, PDR drug summary",
+        "url": "https://www.pdr.net/drug-summary/Synthroid-levothyroxine-sodium-26"
+      },
+      "doctor_check": true
+    },
+    {
+      "id": "iron_calcium_supplement_gap",
+      "item_tag": "iron",
+      "type": "separate",
+      "from_item_tags": [
+        "calcium"
+      ],
+      "min_gap_min": 120,
+      "text": "Calcium might reduce iron absorption; some experts suggest taking calcium and iron supplements at different times of the day. The 2-hour gap is LifeOS's working assumption, not a number from the source.",
+      "evidence_type": "third_party",
+      "source": {
+        "title": "NIH Office of Dietary Supplements: Iron fact sheet for health professionals",
+        "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+      },
+      "doctor_check": true
+    },
+    {
+      "id": "iron_dairy_gap",
+      "item_tag": "iron",
+      "type": "separate",
+      "from_food_tags": [
+        "dairy",
+        "calcium_rich"
+      ],
+      "min_gap_min": 120,
+      "text": "Calcium might reduce iron absorption, so iron is kept away from dairy and calcium-rich meals. The 2-hour gap is LifeOS's working assumption.",
+      "evidence_type": "third_party",
+      "source": {
+        "title": "NIH Office of Dietary Supplements: Iron fact sheet for health professionals",
+        "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+      }
+    },
+    {
+      "id": "iron_tea_coffee_gap",
+      "item_tag": "iron",
+      "type": "separate",
+      "from_food_tags": [
+        "tea_coffee"
+      ],
+      "min_gap_min": 120,
+      "text": "Tea and coffee reduce iron absorption; the article suggests avoiding them for about two hours around iron-rich meals.",
+      "evidence_type": "third_party",
+      "source": {
+        "title": "The Conversation: What to drink with dinner to get the most iron from your food",
+        "url": "https://theconversation.com/what-to-drink-with-dinner-to-get-the-most-iron-from-your-food-and-what-to-avoid-156579"
+      }
+    },
+    {
+      "id": "iron_with_vitamin_c",
+      "item_tag": "iron",
+      "type": "prefer_near",
+      "near_food_tags": [
+        "vitamin_c_rich"
+      ],
+      "near_item_tags": [
+        "vitamin_c"
+      ],
+      "within_min": 30,
+      "text": "Vitamin C enhances absorption of non-haem iron, so a nearby vitamin C source is preferred when it doesn't break another rule.",
+      "evidence_type": "third_party",
+      "source": {
+        "title": "NIH Office of Dietary Supplements: Iron fact sheet for health professionals",
+        "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+      }
+    },
+    {
+      "id": "vitamin_d_with_fat",
+      "item_tag": "vitamin_d",
+      "type": "with_food",
+      "prefer_food_tags": [
+        "fat"
+      ],
+      "text": "Fat in the gut at the same time enhances vitamin D absorption, so it is placed with a meal.",
+      "evidence_type": "third_party",
+      "source": {
+        "title": "NIH Office of Dietary Supplements: Vitamin D fact sheet for health professionals",
+        "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/"
+      }
+    }
+  ]
+}
