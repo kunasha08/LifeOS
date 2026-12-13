@@ -11,6 +11,7 @@ from datetime import date
 from . import profiles as profile_mod
 from .preferences import Preferences
 from .providers import Usage, get_llm, get_search
+from .knowledge import pinterest, taste
 from .research import discovery, outputs, requirements, scoring
 from .store import Store, now
 
@@ -378,6 +379,139 @@ class LifeOS:
         result = self.prefs.recompute_inferred(user_id, scope)
         self.rescore(project_id)
         return result
+
+    # -- Knowledge & Memory: taste from saved images -----------------------------------
+    def _pins(self, path=None, items=None) -> list[dict]:
+        if path:
+            return pinterest.read_export(path)
+        return pinterest.from_items(items or [])
+
+    def taste_inspect(self, path=None, items=None, board_map: dict | None = None) -> dict:
+        """Dry run: what is in the export and where each board would go. Stores nothing."""
+        pins = self._pins(path, items)
+        profiles = self.profiles()
+        boards = []
+        for b, n in pinterest.board_counts(pins).items():
+            name = None if b == "(no board)" else b
+            boards.append({"board": b, "pins": n,
+                           "secret_pins": sum(1 for p in pins if p["board"] == name and p["secret"]),
+                           "with_image": sum(1 for p in pins if p["board"] == name and p["image_url"]),
+                           "domain": taste.route_board(name, profiles, board_map)})
+        return {"pins": len(pins), "with_image": sum(1 for p in pins if p["image_url"]),
+                "with_text": sum(1 for p in pins if p["title"] or p["description"]),
+                "boards": boards, "sample": pins[:3]}
+
+    def import_taste(self, path=None, items=None, *, kind: str | None = None, board_map: dict | None = None,
+                     include_secret: bool = False, use_vision: bool = True, limit: int | None = None,
+                     retag: bool = False, llm=None, label: str | None = None,
+                     user_id: str = DEFAULT_USER) -> dict:
+        """Import saved pins, tag them, and update inferred preferences.
+
+        board_map: {"Board name": "<domain>" | "auto" | "skip"} overrides the
+        automatic board routing. Pins on boards that route nowhere are not
+        stored. Secret boards are skipped unless include_secret is set.
+        limit caps how many pins are sent for tagging in this call (cost);
+        the rest are stored as 'new' and tagged on the next import.
+        """
+        pins = self._pins(path, items)
+        kind = kind or ("pinterest_export" if path else "pinterest_browser")
+        profiles = self.profiles()
+        by_domain = taste.domain_profiles(profiles)
+        if llm is None and use_vision:
+            llm = get_llm()
+        usage = Usage()
+        src = self.s.insert("taste_sources", {"user_id": user_id, "kind": kind,
+                                              "label": label or (str(path) if path else kind)})
+        st = {"pins_found": len(pins), "tagged": 0, "no_tags": 0, "irrelevant": 0, "waiting": 0,
+              "already_tagged": 0, "skipped_secret": 0, "skipped_unmapped": 0, "unmapped_boards": {},
+              "notes": []}
+        scopes: set[str] = set()
+        sent = 0
+        for pin in pins:
+            if pin["secret"] and not include_secret:
+                st["skipped_secret"] += 1
+                continue
+            route = taste.route_board(pin["board"], profiles, board_map)
+            if route not in by_domain and route != "auto":
+                st["skipped_unmapped"] += 1
+                key = pin["board"] or "(no board)"
+                st["unmapped_boards"][key] = st["unmapped_boards"].get(key, 0) + 1
+                continue
+            fields = {k: pin[k] for k in ("board", "section", "title", "description", "link", "image_url")}
+            existing = self.s.one("SELECT * FROM taste_items WHERE user_id=? AND external_id=?",
+                                  [user_id, pin["external_id"]])
+            if (existing and not retag and existing["status"] in ("tagged", "irrelevant")
+                    and (route == "auto" or existing["scope"] == route)):
+                self.s.update("taste_items", existing["id"], fields)
+                st["already_tagged"] += 1
+                scopes.add(existing["scope"])
+                continue
+            if limit is not None and sent >= limit:
+                row = {**fields, "scope": route if route in by_domain else None, "status": "new",
+                       "attributes": {}, "tag_basis": None}
+                st["waiting"] += 1
+            else:
+                candidates = by_domain if route == "auto" else {route: by_domain[route]}
+                res = taste.tag_pin(pin, candidates, llm, usage)
+                sent += 1
+                if res["domain"] is None and route == "auto":
+                    st["skipped_unmapped"] += 1
+                    key = pin["board"] or "(no board)"
+                    st["unmapped_boards"][key] = st["unmapped_boards"].get(key, 0) + 1
+                    if existing:
+                        self.s.execute("DELETE FROM taste_items WHERE id=?", [existing["id"]])
+                    continue
+                status = "irrelevant" if res["relevant"] is False else "tagged"
+                row = {**fields, "scope": res["domain"] or route, "attributes": res["tags"],
+                       "tag_basis": res["basis"], "status": status}
+                if status == "irrelevant":
+                    st["irrelevant"] += 1
+                elif res["tags"]:
+                    st["tagged"] += 1
+                else:
+                    st["no_tags"] += 1
+                if res["note"].startswith("vision failed") and len(st["notes"]) < 5:
+                    st["notes"].append(res["note"])
+            row["source_id"] = src["id"]
+            if existing:
+                self.s.update("taste_items", existing["id"], row)
+            else:
+                self.s.insert("taste_items", {"user_id": user_id, "external_id": pin["external_id"], **row})
+            if row["scope"]:
+                scopes.add(row["scope"])
+        learned = {sc: self._relearn_taste(user_id, sc, by_domain) for sc in sorted(scopes) if sc in by_domain}
+        st["tagger"] = llm.name if (llm is not None and getattr(llm, "name", "none") != "none") else "text only"
+        st["usage"] = usage.as_dict()
+        self.s.update("taste_sources", src["id"], {"payload": st})
+        return {"source_id": src["id"], **st, "learned": learned}
+
+    def _relearn_taste(self, user_id: str, scope: str, by_domain: dict | None = None) -> dict:
+        by_domain = by_domain or taste.domain_profiles(self.profiles())
+        result = taste.rebuild_signals(self.s, self.prefs, user_id, scope, by_domain[scope])
+        for p in self.s.all("SELECT id, profile_id FROM research_projects WHERE user_id=?", [user_id]):
+            if self.profile(p["profile_id"])["domain"] == scope:
+                self.rescore(p["id"])
+        return result
+
+    def taste_summary(self, scope: str | None = None, user_id: str = DEFAULT_USER) -> dict:
+        return {"domains": taste.summary(self.s, user_id, self.profiles(), scope),
+                "sources": self.s.all("SELECT * FROM taste_sources WHERE user_id=? ORDER BY created_at DESC",
+                                      [user_id])}
+
+    def forget_taste(self, scope: str | None = None, user_id: str = DEFAULT_USER) -> dict:
+        """Delete imported pins (all, or one domain) and everything learned from them."""
+        rows = self.s.all("SELECT DISTINCT scope FROM taste_items WHERE user_id=? AND scope IS NOT NULL", [user_id])
+        scopes = [r["scope"] for r in rows if scope in (None, r["scope"])]
+        if scope:
+            self.s.execute("DELETE FROM taste_items WHERE user_id=? AND scope=?", [user_id, scope])
+        else:
+            self.s.execute("DELETE FROM taste_items WHERE user_id=?", [user_id])
+            self.s.execute("DELETE FROM taste_sources WHERE user_id=?", [user_id])
+        by_domain = taste.domain_profiles(self.profiles())
+        for sc in scopes:
+            if sc in by_domain:
+                self._relearn_taste(user_id, sc, by_domain)
+        return {"forgotten_scopes": scopes}
 
     # -- decisions & history -------------------------------------------------------------
     def record_decision(self, user_id, decision, project_id=None, entity_id=None, note=None, payload=None) -> dict:

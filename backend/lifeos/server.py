@@ -147,6 +147,28 @@ class API:
         return self.app.record_decision(DEFAULT_USER, b["decision"], b.get("project_id"), b.get("entity_id"),
                                         b.get("note"), b.get("payload"))
 
+    # taste memory (Knowledge & Memory)
+    @route("GET", r"/api/taste")
+    def taste_summary(self, q, b):
+        return self.app.taste_summary((q.get("scope") or [None])[0])
+
+    @route("POST", r"/api/taste/inspect")
+    def taste_inspect(self, q, b):
+        return self.app.taste_inspect(b.get("path"), b.get("items"), b.get("board_map"))
+
+    @route("POST", r"/api/taste/import")
+    def taste_import(self, q, b):
+        """Body: {path | items, board_map?, include_secret?, use_vision?, limit?, retag?}.
+        `path` is a file on this machine (the app runs locally)."""
+        return self.app.import_taste(b.get("path"), b.get("items"), kind=b.get("kind"),
+                                     board_map=b.get("board_map"), include_secret=bool(b.get("include_secret")),
+                                     use_vision=b.get("use_vision", True), limit=b.get("limit"),
+                                     retag=bool(b.get("retag")))
+
+    @route("POST", r"/api/taste/forget")
+    def taste_forget(self, q, b):
+        return self.app.forget_taste(b.get("scope"))
+
     @route("GET", r"/api/history")
     def history(self, q, b):
         return self.app.history()

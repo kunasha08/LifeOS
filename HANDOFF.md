@@ -54,7 +54,7 @@ A **personal AI operating system**: one assistant that keeps a central, correcta
 | # | Area | Status |
 |---|---|---|
 | 1 | Research & Vendor Intelligence (Sub-C) | **Built** (MVP + live research engine) |
-| 2 | Knowledge & Memory | Not started |
+| 2 | Knowledge & Memory | **Started**: taste memory from Pinterest (13 Dec) |
 | 3 | Planning & Coordination | Not started |
 | 4 | Execution & Automation | Not started |
 | 5 | Analysis & Decision Intelligence | Not started |
@@ -155,6 +155,11 @@ Your messages are quoted close to verbatim; Claude's replies are summarised with
   - All 47 tests passed, with the same 36 stores and 95 sources as before.
   - Claude wrote this file and pushed everything to GitHub (see section 8 if the push didn't go through).
 
+### 13 Dec 2026 — Pinterest taste
+- **You:** asked how to integrate Pinterest so LifeOS learns your taste; then whether MCP helps (no Pinterest connector exists, and any would still need Pinterest's API approval); said screenshots are too manual.
+- **Decision:** use Pinterest's own data export (Settings → Privacy and data → Request your data), plus an optional browser pass. It belongs to **Knowledge & Memory**, built in the shared preference layer so every domain can use it.
+- **Built:** `backend/lifeos/knowledge/` (export parser, board routing, vision/text tagging, learning thresholds, forget), a panel in the Calibrate taste tab, `taste` CLI commands, 13 new tests (60 total).
+
 ---
 
 ## 4. What's built
@@ -199,6 +204,7 @@ Your messages are quoted close to verbatim; Claude's replies are summarised with
 - Inferences need 3+ signals at ≥75% agreement. They never overwrite explicit preferences; conflicts are surfaced to you.
 - Preferences are scoped (e.g. `fashion.bridal` vs `events.venue`), so bridal taste never leaks into venue research. Sensitive rows are excluded from research.
 - Calibration: like, dislike, neutral or unsure on real collection items, plus side-by-side comparisons.
+- **Taste from Pinterest:** import your data export; boards are routed to a domain by name (e.g. "Wedding lehenga" → bridal), pins are tagged by an AI vision model (or from pin text without a key), and styles that recur (≥3 pins and ≥20%) become proposed preferences you confirm or dismiss. Secret boards are skipped unless you opt in. "Forget" removes everything.
 
 ### Interface
 Projects; a requirements form; shortlist, compare, directory, calibrate, report and runs tabs; a per-store evidence drawer with "Re-research this store"; preferences editor; history. Works on phones.
@@ -209,6 +215,9 @@ python3 -m lifeos.cli doctor        # keys + internet check
 python3 -m lifeos.cli live-check    # read brand websites (no keys needed)
 python3 -m lifeos.cli research [--kind full|discovery|verify|enrich] [--store NAME]
 python3 -m lifeos.cli projects
+python3 -m lifeos.cli taste inspect ~/Downloads/pinterest-export.zip   # see boards first
+python3 -m lifeos.cli taste import  ~/Downloads/pinterest-export.zip   # learn (vision needs OPENAI_API_KEY or ANTHROPIC_API_KEY)
+python3 -m lifeos.cli taste show
 ```
 
 ### Data
@@ -301,10 +310,10 @@ These come from the seed data (31 Oct – 1 Nov 2026). Prices are the lowest con
 1. **Run the live check** (`live-check`, then `research` with a Google Places key) and fix site-specific issues. Nothing has run against real websites yet.
 2. **Answer the budget question:** stretch to about ₹3L, or keep ₹1.5L and focus on lighter pieces / Aza racks.
 3. **Fix the shortlist:** stores with no public price should go in an "ask for price" group, not rank well by default.
-4. **Taste calibration from your own images** (e.g. uploaded Pinterest screenshots).
+4. **Taste from Pinterest:** request your Pinterest data export, then run `taste inspect` and `taste import` on it (built 13 Dec; not yet run on a real export).
 5. **Use past decisions in new projects.**
 6. **Real Noida venue project.** This is the main acceptance test, with real data.
-7. **Next capability area.** Knowledge & Memory is the natural next one, since every other area builds on it.
+7. **Continue Knowledge & Memory:** past decisions as memory across projects; optionally a LifeOS MCP server so Claude can read your taste profile in any chat.
 8. **Later:** migrate to FastAPI + Next.js + Supabase when you want phone access or sharing.
 
 Optional research gaps: WedMeGood and WeddingWire reviews (no official API), Reddit (needs its official API).

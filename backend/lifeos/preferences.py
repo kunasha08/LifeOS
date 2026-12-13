@@ -8,6 +8,7 @@ Rules this module enforces:
   rows. They never overwrite an explicit row.
 * When signals contradict an explicit preference, the conflict is surfaced
   for the user to resolve; nothing is changed silently.
+* An inference the user dismissed is not proposed again from later signals.
 * Preferences are scoped (global or a domain like 'fashion.bridal'), and
   rows marked sensitive are never returned to research unless the caller
   asks for that scope explicitly.
@@ -21,6 +22,7 @@ from .store import Store, now
 MIN_SUPPORT = 3
 AGREEMENT = 0.75
 EXPLICIT_KINDS = {"explicit", "constraint", "temporary"}
+DISMISSED = "; dismissed by user"
 
 
 class Preferences:
@@ -44,6 +46,11 @@ class Preferences:
         allowed = {k: v for k, v in changes.items() if k in {"value", "kind", "confidence", "active", "provenance"}}
         if "value" in allowed and "provenance" not in allowed:
             allowed["provenance"] = "user edit"
+        cur = self.s.get("user_preferences", pref_id)
+        if cur and cur["kind"] == "inferred" and cur["active"] and allowed.get("active") in (0, False) \
+                and "provenance" not in changes:
+            # remembered so the same inference is not proposed again from the same signals
+            allowed["provenance"] = cur["provenance"] + DISMISSED
         return self.s.update("user_preferences", pref_id, allowed)
 
     def list(self, user_id: str, scopes: list[str] | None = None, include_sensitive=False) -> list[dict]:
@@ -67,11 +74,16 @@ class Preferences:
         """Derive inferred preferences from signals. Returns {inferred, conflicts}."""
         sigs = self.s.all("SELECT * FROM preference_signals WHERE user_id=? AND scope=?", [user_id, scope])
         tally: dict[tuple, list[int]] = defaultdict(list)
+        sources: dict[tuple, set] = defaultdict(set)
         for g in sigs:
             if g["polarity"] != 0:
                 tally[(g["attribute"], str(g["value"]))].append(g["polarity"])
+                sources[(g["attribute"], str(g["value"]))].add(g["source"])
 
         explicit = self._explicit_attr_values(user_id, scope)
+        dismissed = {r["key"] for r in self.s.all(
+            "SELECT key, provenance FROM user_preferences WHERE user_id=? AND scope=? AND kind='inferred' AND active=0",
+            [user_id, scope]) if DISMISSED in r["provenance"]}
         inferred_keys, conflicts = set(), []
         for (attr, val), votes in tally.items():
             n = len(votes)
@@ -87,13 +99,15 @@ class Preferences:
                                       "signals": polarity, "support": n})
                 continue  # explicit already covers it; never duplicate or overwrite
             key = f"{attr}:{val}"
+            if key in dismissed:
+                continue  # the user said no to this inference; don't propose it again
             inferred_keys.add(key)
             conf = round(min(0.85, 0.35 + 0.1 * n) * agreement, 2)
             self.set(user_id, scope, key,
                      {"attribute": attr, "value": val, "polarity": polarity, "support": n,
                       "agreement": round(agreement, 2)},
                      kind="inferred", confidence=conf,
-                     provenance=f"inferred from {n} calibration/feedback signals")
+                     provenance=f"inferred from {n} signals ({', '.join(sorted(sources[(attr, val)]))})")
         # Retire inferred rows whose support no longer holds
         for r in self.s.all("SELECT * FROM user_preferences WHERE user_id=? AND scope=? AND kind='inferred' AND active=1",
                             [user_id, scope]):

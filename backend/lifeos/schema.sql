@@ -255,3 +255,36 @@ CREATE TABLE IF NOT EXISTS http_cache (
   final_url TEXT,
   fetched_at TEXT NOT NULL
 );
+
+-- Knowledge & Memory: taste sources ---------------------------------------
+-- Imports of the user's own inspiration (Pinterest export, browser pass,
+-- uploaded images). Items are tagged against a profile's vocabulary and
+-- turned into preference signals; they never become explicit preferences.
+CREATE TABLE IF NOT EXISTS taste_sources (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  kind TEXT NOT NULL,               -- pinterest_export | pinterest_browser | images
+  label TEXT,
+  payload TEXT NOT NULL DEFAULT '{}', -- JSON import stats
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS taste_items (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  source_id TEXT REFERENCES taste_sources(id),
+  external_id TEXT NOT NULL,        -- pin id, or a hash of the image URL
+  board TEXT,
+  section TEXT,
+  title TEXT,
+  description TEXT,
+  link TEXT,
+  image_url TEXT,
+  scope TEXT,                       -- profile domain, e.g. fashion.bridal; NULL = not used
+  attributes TEXT NOT NULL DEFAULT '{}', -- JSON tags (vocabulary only)
+  tag_basis TEXT,                   -- ai_inference | text_match | none
+  status TEXT NOT NULL DEFAULT 'new', -- new | tagged | irrelevant | error
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (user_id, external_id)
+);
+CREATE INDEX IF NOT EXISTS ix_taste_scope ON taste_items(user_id, scope);

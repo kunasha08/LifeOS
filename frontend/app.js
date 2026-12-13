@@ -210,6 +210,7 @@ async function tabCalibrate(el, p) {
   const tags = (a) => Object.entries(a || {}).flatMap(([k, vs]) => (Array.isArray(vs) ? vs : [vs]).map((v) => `<span class="chip" title="${esc(human(k))}">${esc(human(v))}</span>`)).join("");
   const pairable = items.filter((i) => !i.voted);
   el.innerHTML = `
+    <div class="card taste-panel" id="taste-panel" style="margin-bottom:18px"><span class="muted">Loading your saved pins…</span></div>
     <p class="muted">React to real pieces from the researched collections. Each vote is a signal on its attributes (embroidery, fabric, colour…). After three consistent signals I propose an <b>inferred</b> preference — it never overwrites what you've told me, and you can confirm or dismiss it in Preferences.</p>
     <p class="muted"><small>Images aren't shown because their reuse isn't licensed — each card links to the source page.</small></p>
     ${pairable.length >= 2 ? `<div class="card" id="pair" style="margin-bottom:18px"></div>` : ""}
@@ -222,6 +223,7 @@ async function tabCalibrate(el, p) {
         <div class="row" style="font-size:13px">${i.price_inr ? `<span>${inr(i.price_inr)}</span>` : ""}${i.source_url ? `<a href="${esc(i.source_url)}" target="_blank" rel="noopener">View source ↗</a>` : ""}</div>
         <div class="votes">${["like", "dislike", "neutral", "unsure"].map((v) => `<button class="btn small" data-vote="${v}" data-item="${i.id}">${{ like: "♥ Like", dislike: "✕ Dislike", neutral: "Neutral", unsure: "Unsure" }[v]}</button>`).join("")}</div>
       </div>`).join("")}</div>`;
+  tastePanel($("#taste-panel"), p, () => tabCalibrate(el, p));
   el.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", async () => {
     const reason = b.dataset.vote === "like" || b.dataset.vote === "dislike" ? prompt("What about it? (optional)") || null : null;
     const res = await api(`/projects/${p.id}/calibration`, { method: "POST", body: { item_id: b.dataset.item, vote: b.dataset.vote, reason } });
@@ -240,6 +242,67 @@ async function tabCalibrate(el, p) {
       tabCalibrate(el, p);
     }));
   }
+}
+
+async function tastePanel(box, p, refresh) {
+  const scope = p.profile.domain;
+  const t = await api(`/taste?scope=${encodeURIComponent(scope)}`);
+  const d = t.domains[scope];
+  const importForm = `
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="taste-path" placeholder="Path to your Pinterest export, e.g. ~/Downloads/pinterest-export.zip" style="flex:1;min-width:280px">
+      <button class="btn small" id="taste-inspect">Check boards</button>
+      <button class="btn small primary" id="taste-import">Import</button>
+    </div><div id="taste-out" class="muted" style="margin-top:8px;font-size:14px"></div>`;
+  if (!d || !d.pins) {
+    box.innerHTML = `<h3 style="margin-top:0">Learn from your Pinterest boards</h3>
+      <p class="muted">Request your data on Pinterest (Settings → Privacy and data → Request your data). When the email arrives, download the zip and point LifeOS at it. Only boards about ${esc(p.profile.label.toLowerCase())} are read; secret boards are skipped. What it learns appears here as <b>inferred</b> preferences for you to confirm or dismiss.</p>${importForm}`;
+  } else {
+    const counted = d.values.filter((v) => v.counts);
+    const near = d.values.filter((v) => !v.counts && v.pins >= 2).slice(0, 8);
+    box.innerHTML = `<h3 style="margin-top:0">What your saved pins say</h3>
+      <p class="muted" style="margin-top:0">${d.pins} pins from ${d.boards.map(esc).join(", ")} · ${d.tagged} tagged (${d.basis.map((b) => b === "ai_inference" ? "AI read the images" : "from pin text").join(", ") || "—"})${d.irrelevant ? ` · ${d.irrelevant} not relevant` : ""}${d.untagged ? ` · ${d.untagged} without tags` : ""}. A style counts once it appears in at least ${d.thresholds.min_pins} pins and ${Math.round(d.thresholds.min_share * 100)}% of them.</p>
+      ${counted.length ? `<div class="taste-values">${counted.map((v) => `
+        <div class="taste-value"><div><b>${esc(human(v.value))}</b> <span class="muted">${esc(human(v.attribute))} · ${v.pins} pins (${Math.round(v.share * 100)}%)</span></div>
+          <div class="taste-thumbs">${v.examples.map((x) => x.image_url ? `<a href="${esc(x.link || x.image_url)}" target="_blank" rel="noopener" title="${esc(x.title || "")}"><img src="${esc(x.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : "").join("")}</div></div>`).join("")}</div>`
+        : `<p>Nothing recurs often enough yet to count as a preference.</p>`}
+      ${near.length ? `<p class="muted" style="font-size:14px">Not enough yet: ${near.map((v) => `${esc(human(v.value))} (${v.pins})`).join(", ")}</p>` : ""}
+      ${d.inferred_preferences.length ? `<h4>Proposed preferences</h4>${d.inferred_preferences.map((r) => `
+        <div class="row" style="justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(human(r.attribute))}: <b>${esc(human(r.value))}</b> <small class="muted">${esc(r.provenance)}</small></span>
+          <span><button class="btn small primary" data-tconfirm="${r.id}">Confirm</button> <button class="btn small" data-tdismiss="${r.id}">Dismiss</button></span></div>`).join("")}` : ""}
+      <details style="margin-top:10px"><summary class="muted">Import again or forget</summary>${importForm}
+        <button class="btn small ghost" id="taste-forget" style="margin-top:8px">Forget my Pinterest data for ${esc(p.profile.label.toLowerCase())}</button></details>`;
+  }
+  const out = $("#taste-out", box);
+  const path = () => $("#taste-path", box).value.trim();
+  $("#taste-inspect", box)?.addEventListener("click", async () => {
+    if (!path()) return toast("Enter the path to the export first");
+    const r = await api("/taste/inspect", { method: "POST", body: { path: path() } });
+    out.innerHTML = `${r.pins} pins found. ` + r.boards.map((b) => `${esc(b.board)} (${b.pins}) → ${b.domain ? esc(b.domain) : "not used"}`).join(" · ");
+  });
+  $("#taste-import", box)?.addEventListener("click", async () => {
+    if (!path()) return toast("Enter the path to the export first");
+    out.textContent = "Importing and tagging… this can take a few minutes for big boards.";
+    const r = await api("/taste/import", { method: "POST", body: { path: path() } });
+    toast(`Tagged ${r.tagged} pins (${r.tagger})`);
+    await loadProject(p.id);
+    refresh();
+  });
+  $("#taste-forget", box)?.addEventListener("click", async () => {
+    if (!confirm("Delete the imported pins and everything learned from them?")) return;
+    await api("/taste/forget", { method: "POST", body: { scope } });
+    toast("Forgotten");
+    await loadProject(p.id);
+    refresh();
+  });
+  box.querySelectorAll("[data-tconfirm]").forEach((b) => b.addEventListener("click", async () => {
+    await api(`/preferences/${b.dataset.tconfirm}/confirm`, { method: "POST", body: {} });
+    toast("Confirmed — scores recalculated"); await loadProject(p.id); refresh();
+  }));
+  box.querySelectorAll("[data-tdismiss]").forEach((b) => b.addEventListener("click", async () => {
+    await api(`/preferences/${b.dataset.tdismiss}`, { method: "PATCH", body: { active: 0 } });
+    toast("Dismissed — it won't be proposed again"); await loadProject(p.id); refresh();
+  }));
 }
 
 async function tabReport(el, p) {

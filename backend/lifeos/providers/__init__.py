@@ -78,6 +78,10 @@ class LLM:
     def json(self, system: str, user: str, schema_hint: str, usage: Usage) -> dict:
         raise ProviderError("no LLM provider configured")
 
+    def vision_json(self, system: str, user: str, image_urls: list[str], schema_hint: str, usage: Usage) -> dict:
+        """Same as json() but the model also sees the images (by URL)."""
+        raise ProviderError("no vision-capable LLM provider configured")
+
 
 class OpenAILLM(LLM):
     name = "openai"
@@ -96,6 +100,18 @@ class OpenAILLM(LLM):
         usage.add("openai", u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
         return json.loads(r["choices"][0]["message"]["content"])
 
+    def vision_json(self, system, user, image_urls, schema_hint, usage):
+        content = [{"type": "text", "text": user}] + [
+            {"type": "image_url", "image_url": {"url": u, "detail": "low"}} for u in image_urls]
+        r = _post("https://api.openai.com/v1/chat/completions",
+                  {"Authorization": f"Bearer {self.key}"},
+                  {"model": self.model, "response_format": {"type": "json_object"},
+                   "messages": [{"role": "system", "content": f"{system}\nReturn JSON only. Shape: {schema_hint}"},
+                                {"role": "user", "content": content}]})
+        u = r.get("usage", {})
+        usage.add("openai", u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+        return json.loads(r["choices"][0]["message"]["content"])
+
 
 class AnthropicLLM(LLM):
     name = "anthropic"
@@ -110,6 +126,20 @@ class AnthropicLLM(LLM):
                   {"model": self.model, "max_tokens": 4000,
                    "system": f"{system}\nReturn a single JSON object only, no prose. Shape: {schema_hint}",
                    "messages": [{"role": "user", "content": user}]})
+        u = r.get("usage", {})
+        usage.add("anthropic", u.get("input_tokens", 0), u.get("output_tokens", 0))
+        text = "".join(b.get("text", "") for b in r.get("content", []))
+        start, end = text.find("{"), text.rfind("}")
+        return json.loads(text[start:end + 1])
+
+    def vision_json(self, system, user, image_urls, schema_hint, usage):
+        content = [{"type": "image", "source": {"type": "url", "url": u}} for u in image_urls]
+        content.append({"type": "text", "text": user})
+        r = _post("https://api.anthropic.com/v1/messages",
+                  {"x-api-key": self.key, "anthropic-version": "2023-06-01"},
+                  {"model": self.model, "max_tokens": 1500,
+                   "system": f"{system}\nReturn a single JSON object only, no prose. Shape: {schema_hint}",
+                   "messages": [{"role": "user", "content": content}]})
         u = r.get("usage", {})
         usage.add("anthropic", u.get("input_tokens", 0), u.get("output_tokens", 0))
         text = "".join(b.get("text", "") for b in r.get("content", []))

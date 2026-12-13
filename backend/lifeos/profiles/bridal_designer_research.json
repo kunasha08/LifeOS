@@ -214,6 +214,28 @@
       "sari"
     ]
   },
+  "taste": {
+    "_note": "How saved inspiration (Pinterest boards) feeds this profile. Boards whose name contains a trigger or a board term are read; values must recur in min_pins pins and min_share of tagged pins to count.",
+    "board_terms": [
+      "lehenga",
+      "lehnga",
+      "lehengas",
+      "bridal wear",
+      "bridal outfit",
+      "bridal outfits",
+      "wedding outfit",
+      "wedding outfits",
+      "wedding dress",
+      "shaadi outfit",
+      "ghagra"
+    ],
+    "ignore_triggers": [
+      "designer",
+      "couture"
+    ],
+    "min_pins": 3,
+    "min_share": 0.2
+  },
   "evaluation": {
     "rating_scale": [
       1,

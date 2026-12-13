@@ -128,6 +128,22 @@
       "late_night"
     ]
   },
+  "taste": {
+    "_note": "Boards about venues and wedding settings feed the venue taste.",
+    "board_terms": [
+      "venues",
+      "wedding venue",
+      "wedding venues",
+      "mandap",
+      "wedding decor",
+      "wedding setting"
+    ],
+    "ignore_triggers": [
+      "resort"
+    ],
+    "min_pins": 3,
+    "min_share": 0.2
+  },
   "evaluation": {
     "rating_scale": [
       1,

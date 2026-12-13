@@ -57,6 +57,18 @@ Shortlist eligibility: in scope; presence `verified`, `likely` or `conflicting` 
 * An inference is proposed only after **3 signals with ≥75% agreement**; it is stored as its own row and never modifies explicit rows. Signals that contradict an explicit preference are returned as a **conflict** for the user to resolve.
 * Users confirm (promote to explicit), dismiss or edit any preference. Retired inferences keep their provenance trail.
 * Scope isolation: bridal preferences live under `fashion.bridal`; venue research reads `events.venue` + `global` only. Rows flagged `sensitive` are never returned to research.
+* A dismissed inference is remembered and not proposed again from later signals.
+
+## 5a. Taste memory (Knowledge & Memory, first piece)
+
+`backend/lifeos/knowledge/` — learns taste from the user's own saved images, for every domain at once.
+
+* **Input:** the Pinterest data export (Settings → Privacy and data → Request your data; a .zip by email within ~48h) or a JSON list of pins captured in a browser pass. Pinterest does not document the export layout, so `pinterest.py` finds pin-like records in JSON, CSV, HTML and text files rather than relying on fixed names. Run `taste inspect` on a real export first. The official API (v5, `boards:read`/`pins:read`) can replace this later; app approval was slow in 2026 and some personal accounts get `PINNER_DATA_ACCESS_DENIED`.
+* **Routing:** a board goes to the profile whose `triggers` + `taste.board_terms` appear in its name (`taste.ignore_triggers` drops words too generic for boards, e.g. "designer"). Unmatched boards are not stored. The user can map a board (`NAME=domain`, `=auto` to decide pin by pin, `=skip`). Secret boards are skipped unless opted in.
+* **Tagging:** with a vision model (`LLM.vision_json`, OpenAI or Anthropic, image passed by URL, nothing downloaded) → basis `ai_inference`; otherwise from pin title/description → `text_match`. Only values in the profile vocabulary are kept; the model can mark a pin irrelevant. Already-tagged pins are not re-sent (no repeat cost); `--limit` caps a run.
+* **Learning:** a value becomes signals only if it appears in ≥`min_pins` pins and ≥`min_share` of tagged pins for that domain; at most 5 signals per value, so a big board can't outvote deliberate calibration votes. Signals have source `pinterest` and point at the pin. `recompute_inferred` then proposes **inferred** preferences (weighted below stated ones in scoring), surfaces conflicts with stated preferences, and the user confirms or dismisses them.
+* **Forget:** `forget_taste(scope?)` deletes the pins and everything learned from them.
+* Tables: `taste_sources` (each import + stats), `taste_items` (pin metadata, scope, tags, basis, status).
 
 ## 6. Evidence model
 
@@ -84,6 +96,10 @@ Every finding: entity, project, category (profile dimension), content (paraphras
 | POST | `/api/preferences/{id}/confirm` | Promote an inference |
 | POST | `/api/decisions` | visited / contacted / purchased / budget_revised … |
 | GET | `/api/history` | Decisions and runs across projects |
+| GET | `/api/taste?scope=` | What saved pins say per domain, with example pins and proposed preferences |
+| POST | `/api/taste/inspect` | `{path \| items, board_map?}` dry run: boards found and where each would go |
+| POST | `/api/taste/import` | `{path \| items, board_map?, include_secret?, use_vision?, limit?, retag?}` |
+| POST | `/api/taste/forget` | `{scope?}` delete imported pins and what was learned |
 
 ## 8. Known limitations
 
@@ -95,4 +111,5 @@ Every finding: entity, project, category (profile dimension), content (paraphras
 * Reviews: Google Places returns the rating, count and up to 5 'most relevant' reviews per store, so review themes come from a small sample. WedMeGood and WeddingWire reviews are not fetched automatically (no official API). Reddit needs its official API and is not integrated.
 * Sites that only render with JavaScript need the optional headless browser.
 * The UI uses browser `prompt()` for short inputs (reasons, ratings) — functional, not final.
+* Taste import was tested on synthetic exports only. The real Pinterest export format is undocumented; run `taste inspect` on the first real one and adjust `knowledge/pinterest.py` if pins are missed. Image similarity (embeddings) is not built yet; matching is by vocabulary tags.
 * Single-user deployment; schema and service are multi-user ready (`user_id` everywhere) but there is no auth.

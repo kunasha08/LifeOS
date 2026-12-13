@@ -47,6 +47,19 @@ python3 -m lifeos.cli research --store "Ridhi Mehra"   # one store only
 
 In the app, **Requirements & runs → Run full research** does the same, and each store's panel has **Re-research this store**.
 
+### Learn your taste from Pinterest
+
+1. On Pinterest: **Settings → Privacy and data → Request your data**. A download link arrives by email (up to 48 hours).
+2. Then:
+
+```bash
+python3 -m lifeos.cli taste inspect ~/Downloads/<export>.zip     # which boards were found, where each goes
+python3 -m lifeos.cli taste import  ~/Downloads/<export>.zip     # add --board "Shaadi=fashion.bridal" to map a board
+python3 -m lifeos.cli taste show
+```
+
+With `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` set, an AI model reads each pin image; without one, tags come from pin titles and descriptions. Results appear in the app under **Calibrate taste**, where you confirm or dismiss each proposed preference. `taste forget` deletes it all.
+
 ### How it behaves on the web
 
 - Honours robots.txt, makes at most one request per second per site, retries temporary errors and caches pages for 7 days.
