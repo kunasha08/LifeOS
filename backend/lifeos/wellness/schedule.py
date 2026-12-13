@@ -158,12 +158,6 @@ class DayPlanner:
                 if best is None or key < best[0]:
                     best = (key, t, v, s)
             _, t, v, s = best
-            suggestion = None
-            if v:  # say when in the day every rule would hold, without moving it there
-                for alt in range(self.wake, self.sleep + 1, self.step):
-                    if not self._check(alt, it, placed)[0]:
-                        suggestion = hhmm(alt)
-                        break
             dose = {"item": it, "window": w, "t": t, "violations": v, "satisfied": s}
             placed.append(dose)
             for r, d, what in v:
@@ -175,8 +169,18 @@ class DayPlanner:
                                f"{it['name']} at {hhmm(t)}: {what}." if d is None else
                                f"{it['name']} at {hhmm(t)} is {_gap_text(d)} before {what}."),
                     "fixed": bool(it.get("fixed_time")),
-                    "rule_free_time": suggestion,
+                    "rule_free_time": None,
+                    "_dose": dose,
                 })
+        # when every rule would hold, checked against all the other doses of the day (not moved there)
+        free: dict[int, str | None] = {}
+        for c in conflicts:
+            d = c.pop("_dose")
+            if id(d) not in free:
+                others = [p for p in placed if p is not d]
+                free[id(d)] = next((hhmm(alt) for alt in range(self.wake, self.sleep + 1, self.step)
+                                    if not self._check(alt, d["item"], others)[0]), None)
+            c["rule_free_time"] = free[id(d)]
         timeline = [{"time": hhmm(self.wake), "type": "wake", "label": "Wake up", "_t": self.wake}]
         timeline += [{"time": m["time"], "type": "meal", "kind": m["kind"], "label": m["foods"], "tags": m["tags"],
                       "_t": m["t"]} for m in self.meals]

@@ -125,7 +125,8 @@ class Routine(unittest.TestCase):
         self.assertEqual(th["time"], "08:00")  # 30 min before breakfast
         self.assertLess(fg["time"], "12:00")  # stays in the morning window the user asked for
         self.assertEqual(fg["conflicts"][0]["rule_id"], "thyroid_iron_calcium_gap")
-        self.assertTrue(fg["conflicts"][0]["rule_free_time"])
+        free = fg["conflicts"][0]["rule_free_time"]
+        self.assertTrue(free and free >= "12:00")  # never suggests a time within 4 h of Thyronorm at 08:00
         qs = self.w.doctor_questions(U)
         self.assertTrue(any(q["kind"] == "conflict" and "Ferric Glow" in q["question"] for q in qs))
 
